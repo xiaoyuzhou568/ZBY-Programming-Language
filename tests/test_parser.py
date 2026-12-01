@@ -86,6 +86,67 @@ class TestParserPrecedence(unittest.TestCase):
         self.assertEqual(expr.value.lexeme, '42')
 
 
+class TestParserDirectCalls(unittest.TestCase):
+    def test_direct_and_nested_calls(self):
+        call = first_expr('calculate(10)')
+        self.assertIsInstance(call, A.CallExpr)
+        self.assertIsInstance(call.callee, A.NameExpr)
+        self.assertEqual(call.callee.name, 'calculate')
+        self.assertEqual(call.arguments[0].lexeme, '10')
+
+        call = first_expr('calculate(add(1, 2))')
+        self.assertIsInstance(call, A.CallExpr)
+        self.assertEqual(call.callee.name, 'calculate')
+        inner = call.arguments[0]
+        self.assertIsInstance(inner, A.CallExpr)
+        self.assertEqual(inner.callee.name, 'add')
+        self.assertEqual([arg.lexeme for arg in inner.arguments], ['1', '2'])
+
+        grouped = first_expr('(calculate(10))')
+        self.assertIsInstance(grouped, A.GroupExpr)
+        self.assertIsInstance(grouped.value, A.CallExpr)
+
+    def test_access_on_call_results(self):
+        field = first_expr('get_student().name')
+        self.assertIsInstance(field, A.FieldExpr)
+        self.assertEqual(field.field, 'name')
+        self.assertIsInstance(field.target, A.CallExpr)
+        self.assertEqual(field.target.callee.name, 'get_student')
+
+        index = first_expr('get_student()[0]')
+        self.assertIsInstance(index, A.IndexExpr)
+        self.assertEqual(index.index.lexeme, '0')
+        self.assertIsInstance(index.target, A.CallExpr)
+        self.assertEqual(index.target.callee.name, 'get_student')
+
+    def test_indirect_calls_are_syntax_errors(self):
+        for target, args in (
+            ('student.name', '()'),
+            ('function_name()', '()'),
+            ('(function_name)', '(10)'),
+            ('get_student().method', '()'),
+            ('get_student()[0]', '()'),
+        ):
+            source = target + args
+            with self.subTest(source=source):
+                with self.assertRaises(ZbySyntaxError) as ctx:
+                    first_expr(source)
+                self.assertEqual(ctx.exception.column, len('print(' + target) + 1)
+                self.assertIn('直接调用', ctx.exception.reason)
+                with self.assertRaises(ZbySyntaxError):
+                    parse(source + ';')
+
+    def test_bare_names_still_parse_as_variable_expressions(self):
+        program = parse('fn calculate() -> int { return 10; } '
+                        'let value: int = calculate; print(calculate);')
+        initializer = program.items[1].initializer
+        argument = program.items[2].call.arguments[0]
+        for expr in (initializer, argument):
+            with self.subTest(expr=expr):
+                self.assertIsInstance(expr, A.NameExpr)
+                self.assertEqual(expr.name, 'calculate')
+
+
 class TestParserDeclarations(unittest.TestCase):
     def test_declarations_and_type_annotations(self):
         p = parse('let x: int[] = []; struct S {a: int; b: string[];}')
@@ -218,11 +279,11 @@ class TestStructuralChecks(unittest.TestCase):
 
 
 class TestGrammarAuditCorpus(unittest.TestCase):
-    """Baseline cases from the previous independent 70-case LALR audit."""
+    """Check the historical LALR audit and subsequent grammar regressions."""
 
-    def test_70_prior_audit_cases(self):
+    def test_grammar_cases(self):
         data = json.loads((HERE/'grammar_cases.json').read_text(encoding='utf8'))
-        self.assertEqual(len(data), 70)
+        self.assertEqual(len(data), 81)
         for item in data:
             source = item['source']
             category = item['expected']
@@ -235,7 +296,7 @@ class TestGrammarAuditCorpus(unittest.TestCase):
                     with self.assertRaises((LexError,ZbySyntaxError)):
                         parse(source)
                 else:
-                    self.fail('Unknown legacy case type')
+                    self.fail('Unknown grammar case type')
 
 
 if __name__ == '__main__':

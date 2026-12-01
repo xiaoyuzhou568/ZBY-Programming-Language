@@ -70,6 +70,105 @@ class InterpreterBlackBoxTests(unittest.TestCase):
         self.assertEqual(result.stdout, b"")
         self.assertIn(b"SyntaxError", result.stderr)
 
+    def test_direct_and_nested_function_calls(self):
+        src = '''fn add(a: int, b: int) -> int { return a + b; }
+fn calculate(n: int) -> int { return n * 2; }
+calculate(10);
+print(calculate(10), calculate(add(1, 2)));'''
+        result = self.execute(src)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+        self.assertEqual(result.stdout, b"20 6\n")
+        self.assertEqual(result.stderr, b"")
+
+    def test_field_access_on_function_result(self):
+        src = '''struct Student { name: string; }
+fn get_student() -> Student { return Student { name: "Ada" }; }
+print(get_student().name);'''
+        result = self.execute(src)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+        self.assertEqual(result.stdout, b"Ada\n")
+        self.assertEqual(result.stderr, b"")
+
+    def test_index_and_field_access_on_function_result(self):
+        src = '''struct Student { name: string; }
+fn get_student() -> Student[] { return [Student { name: "Ada" }]; }
+print(get_student()[0]);
+print(get_student()[0].name);'''
+        result = self.execute(src)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+        self.assertEqual(result.stdout, b'Student { name: "Ada" }\nAda\n')
+        self.assertEqual(result.stderr, b"")
+
+    def test_indirect_calls_fail_before_any_execution(self):
+        for expr in (
+            "student.name()",
+            "function_name()()",
+            "(function_name)(10)",
+            "get_student().method()",
+        ):
+            for statement in (f"{expr};", f"print({expr});"):
+                with self.subTest(statement=statement):
+                    result = self.execute('print("before");\n' + statement)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b":2:", result.stderr)
+                    self.assertIn(b"SyntaxError", result.stderr)
+                    self.assertNotIn(b"Traceback", result.stderr)
+
+    def test_function_names_are_not_values(self):
+        prefix = '''fn calculate(n: int) -> int { return n * 2; }
+fn consume(n: int) -> void { print(n); }
+let value: int = 0;
+print("before");
+'''
+        for statement, name in (
+            ("let copy: int = calculate;", "calculate"),
+            ("value = calculate;", "calculate"),
+            ("consume(calculate);", "calculate"),
+            ("print(len);", "len"),
+        ):
+            with self.subTest(statement=statement):
+                result = self.execute(prefix + statement + '\nprint("after");')
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"before\n")
+                self.assertIn(b":5:", result.stderr)
+                self.assertIn(b"NameError", result.stderr)
+                self.assertIn(f"未定义变量 {name!r}".encode("utf-8"), result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+
+    def test_builtin_function_names_are_not_values(self):
+        prefix = 'let value: int = 0;\nprint("before");\n'
+        for statement, name in (
+            ("let copy: int = len;", "len"),
+            ("value = len;", "len"),
+            ("let copy: int = print;", "print"),
+            ("print(print);", "print"),
+        ):
+            with self.subTest(statement=statement):
+                result = self.execute(prefix + statement + '\nprint("after");')
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"before\n")
+                self.assertIn(b":3:", result.stderr)
+                self.assertIn(b"NameError", result.stderr)
+                self.assertIn(f"未定义变量 {name!r}".encode("utf-8"), result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+
+    def test_access_on_function_result_still_checks_index_and_field(self):
+        prefix = '''struct Student { name: string; }
+fn get_student() -> Student[] { return [Student { name: "Ada" }]; }
+print("before");
+'''
+        for expr, error in (
+            ("get_student()[true]", b"TypeError"),
+            ("get_student()[1]", b"IndexError"),
+            ("get_student()[0].missing", b"NameError"),
+        ):
+            with self.subTest(expr=expr):
+                result = self.execute(prefix + f"print({expr});")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"before\n")
+                self.assertIn(error, result.stderr)
+
     def test_type_mismatch_has_source_and_types(self):
         result = self.execute('let age: int = "twenty";')
         s = result.stderr.decode("utf-8")

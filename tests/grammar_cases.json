@@ -418,5 +418,71 @@
     "source": "let a: int[] = []; print(a[-1]);",
     "expected": "semantic-reject",
     "note": "运行时负下标"
+  },
+  {
+    "id": "S29",
+    "source": "fn calculate(value: int) -> int { return value * 2; } calculate(10);",
+    "expected": "accept",
+    "note": "DD-079：按标识符直接调用"
+  },
+  {
+    "id": "S30",
+    "source": "let name: string = get_student().name;",
+    "expected": "accept",
+    "note": "DD-079：读取函数返回值的字段"
+  },
+  {
+    "id": "S31",
+    "source": "let first: int = get_student()[0];",
+    "expected": "accept",
+    "note": "DD-079：读取函数返回值的下标"
+  },
+  {
+    "id": "S32",
+    "source": "let value: int = calculate(add(1, 2));",
+    "expected": "accept",
+    "note": "DD-079：实参中的嵌套直接调用"
+  },
+  {
+    "id": "S33",
+    "source": "let name: string = get_student()[0].name;",
+    "expected": "accept",
+    "note": "DD-079：返回值的下标和字段访问链"
+  },
+  {
+    "id": "X30",
+    "source": "print(student.name());",
+    "expected": "reject",
+    "note": "DD-079：不允许通过字段调用"
+  },
+  {
+    "id": "X31",
+    "source": "print(function_name()());",
+    "expected": "reject",
+    "note": "DD-079：不允许连续调用"
+  },
+  {
+    "id": "X32",
+    "source": "let value: int = (function_name)(10);",
+    "expected": "reject",
+    "note": "DD-079：不允许调用分组后的函数名称"
+  },
+  {
+    "id": "X33",
+    "source": "print(get_student().method());",
+    "expected": "reject",
+    "note": "DD-079：不允许调用返回对象的方法"
+  },
+  {
+    "id": "T09",
+    "source": "fn calculate() -> int { return 10; } let value: int = calculate;",
+    "expected": "semantic-reject",
+    "note": "DD-079：普通变量查找不会取得函数值"
+  },
+  {
+    "id": "T10",
+    "source": "fn calculate() -> int { return 10; } print(calculate);",
+    "expected": "semantic-reject",
+    "note": "DD-079：函数名称不能作为值传参"
   }
 ]

@@ -207,8 +207,7 @@ class Parser:
         if self.current().kind == TokenKind.IDENTIFIER:
             if self.peek().lexeme == "(":
                 name = self.advance()
-                start_expr = A.NameExpr(name.lexeme, name.span)
-                call = self.parse_call(start_expr)
+                call = self.parse_direct_call(name)
                 end = self.expect(";")
                 return A.CallStatement(call, self.span(name, end))
             item = self.parse_assignment()
@@ -363,11 +362,13 @@ class Parser:
         return self.parse_postfix()
 
     def parse_postfix(self) -> A.Expr:
-        left = self.parse_primary()
+        left: A.Expr
+        if self.current().kind == TokenKind.IDENTIFIER and self.peek().lexeme == "(":
+            left = self.parse_direct_call(self.advance())
+        else:
+            left = self.parse_primary()
         while True:
-            if self.at("("):
-                left = self.parse_call(left)
-            elif self.accept("["):
+            if self.accept("["):
                 index = self.parse_expression()
                 end = self.expect("]")
                 left = A.IndexExpr(left, index, self.span(left, end))
@@ -376,13 +377,16 @@ class Parser:
                 left = A.FieldExpr(left, name.lexeme, self.span(left, name))
             else:
                 break
+        if self.at("("):
+            self.error("函数只能通过标识符直接调用")
         return left
 
-    def parse_call(self, callee: A.Expr) -> A.CallExpr:
+    def parse_direct_call(self, name: Token) -> A.CallExpr:
         self.expect("(")
         args = self.parse_comma_expressions(")", "实参")
         end = self.expect(")")
-        return A.CallExpr(callee, tuple(args), self.span(callee, end))
+        callee = A.NameExpr(name.lexeme, name.span)
+        return A.CallExpr(callee, tuple(args), self.span(name, end))
 
     def parse_comma_expressions(self, close: str, context: str) -> list[A.Expr]:
         values: list[A.Expr] = []

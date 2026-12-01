@@ -7,9 +7,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from zby.interpreter import PrototypeLimitError, ZbyRuntimeError, run, main
+from zby import ast_nodes as A
 from zby.errors import LexError
+from zby.interpreter import Interpreter, PrototypeLimitError, ZbyRuntimeError, run, main
 from zby.parser_errors import ZbySyntaxError
+from zby.tokens import Position, Span
 
 
 def execute(source: str, stdin: str = "") -> str:
@@ -201,6 +203,31 @@ class RuntimeErrors(unittest.TestCase):
 
     def test_unregistered_function_at_call_time(self):
         self.expect_error('first(); fn first()->void{}', 'NameError')
+
+    def test_invalid_ast_call_targets_are_type_errors(self):
+        target_span = Span(Position(0, 1, 1), Position(7, 1, 8))
+        call_span = Span(target_span.start, Position(22, 1, 23))
+        name = A.NameExpr('print', target_span)
+        side_effect = A.CallExpr(name, (A.StringExpr('argument ran', call_span),), call_span)
+        for callee in (
+            A.GroupExpr(name, target_span),
+            A.FieldExpr(name, 'method', target_span),
+            A.IndexExpr(name, A.IntegerExpr('0', target_span), target_span),
+            A.CallExpr(name, (), target_span),
+        ):
+            with self.subTest(callee=type(callee).__name__):
+                call = A.CallExpr(callee, (side_effect,), call_span)
+                program = A.Program((A.CallStatement(call, call_span),), call_span)
+                output = io.StringIO()
+                with self.assertRaises(ZbyRuntimeError) as ctx:
+                    Interpreter(filename='manual.zby', stdout=output).run(program)
+                error = ctx.exception
+                self.assertNotIsInstance(error, PrototypeLimitError)
+                self.assertEqual(error.category, 'TypeError')
+                self.assertEqual(error.detail, '函数只能通过标识符直接调用')
+                self.assertEqual((error.filename, error.line, error.column), ('manual.zby', 1, 1))
+                self.assertEqual((error.end_line, error.end_column), (1, 8))
+                self.assertEqual(output.getvalue(), '')
 
     def test_call_stack(self):
         err = self.expect_error('fn f()->int{return 1 / 0;} print(f());', 'ZeroDivisionError')

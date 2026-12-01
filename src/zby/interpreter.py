@@ -416,7 +416,7 @@ class Interpreter:
 
     def eval_call(self, expr: A.CallExpr) -> object:
         if not isinstance(expr.callee, A.NameExpr):
-            self.unsupported("非直接名称调用", expr.callee)
+            self.fail("TypeError", "函数只能通过标识符直接调用", expr.callee)
         name = expr.callee.name
         if name in BUILTIN_NAMES:
             return self.call_builtin(name, expr)
