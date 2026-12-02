@@ -460,7 +460,10 @@ class Interpreter:
                 value = self.checked_args(expr, ["string"])[0]
                 self.stdout.write(value)
                 self.stdout.flush()
-            line = self.stdin.readline()
+            try:
+                line = self.stdin.readline()
+            except UnicodeDecodeError:
+                self.fail("InputError", "标准输入不是有效的 UTF-8", expr)
             if line == "":
                 self.fail("InputError", "输入流已结束（EOF）", expr)
             return line[:-2] if line.endswith("\r\n") else line[:-1] if line.endswith("\n") else line

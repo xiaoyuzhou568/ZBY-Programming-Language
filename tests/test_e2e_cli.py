@@ -85,6 +85,28 @@ class InterpreterBlackBoxTests(unittest.TestCase):
                 self.assertEqual(result.stdout, prefix + expected_name + b"\n")
                 self.assertEqual(result.stderr, b"")
 
+    def test_invalid_utf8_stdin_preserves_input_prompt(self):
+        for input_bytes in (b"\xff\n", b"Ada\xff\n", b"\xe4"):
+            with self.subTest(input_bytes=input_bytes):
+                result = self.run_cli("zby", "examples/input_demo.zby", input_bytes=input_bytes)
+                stderr = result.stderr.decode("utf-8")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "姓名: ".encode("utf-8"))
+                self.assertIn("input_demo.zby:1:20: InputError: 标准输入不是有效的 UTF-8", stderr)
+                self.assertIn('1 | let name: string = input("姓名: ");', stderr)
+                self.assertNotIn("Traceback", stderr)
+                self.assertNotIn("UnicodeDecodeError", stderr)
+
+    def test_invalid_utf8_stdin_without_prompt_has_empty_stdout(self):
+        result = self.execute("let value: string = input();\nprint(value);", input_bytes=b"\xff\n")
+        stderr = result.stderr.decode("utf-8")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn("main.zby:1:21: InputError: 标准输入不是有效的 UTF-8", stderr)
+        self.assertIn("1 | let value: string = input();", stderr)
+        self.assertNotIn("Traceback", stderr)
+        self.assertNotIn("UnicodeDecodeError", stderr)
+
     def test_empty_input_eof_is_error(self):
         result = self.execute('print("before");\ninput();', input_bytes=b"")
         self.assertEqual(result.returncode, 1)
@@ -339,6 +361,7 @@ f();"""
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, b"")
         self.assertIn(b"LexError", result.stderr)
+        self.assertNotIn(b"InputError", result.stderr)
         self.assertNotIn(b"Traceback", result.stderr)
 
     def test_short_circuit_prevents_division_error(self):

@@ -45,6 +45,7 @@
 | IO-02 | DD-074 | `print(-0.0);` | UTF-8 bytes `-0.0\n` |
 | IO-03 | DD-074 | 数组 / 结构体 / 中文字符串格式化 | 固定递归格式；完整 golden bytes 待冻结 |
 | IO-04 | DD-064 | `input()` 读取空行与 EOF | 分别返回空串、抛输入错误 |
+| IO-05 | DD-066 | `input()` 读取含非法 UTF-8 的 stdin，如 `b"\xff\n"`、`b"Ada\xff\n"` 或 `b"\xe4"` | 退出码 1，stderr 在调用处报告 `InputError` 和「标准输入不是有效的 UTF-8」。stdout 保留已输出的提示，程序停止，stderr 无宿主异常名称或 Python traceback |
 | ERR-01 | DD-044/069 | 首次成功打印后发生除零 | stdout 保留已打印内容，stderr 报错，退出1 |
 | ERR-02 | DD-068/078 | 函数嵌套中触发类型错误 | 显示 ZBY 级调用路径及源码定位 |
 | ERR-03 | DD-071 | 递归超过设置的深度上限 | ResourceError，退出1 |
