@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 import re
 import sys
-from typing import TextIO
+from typing import NoReturn, TextIO
 
 from . import ast_nodes as A
 from .errors import LexError
@@ -726,8 +726,14 @@ def run(source: str, filename: str = "<source>", *,
     return vm
 
 
+class _CliArgumentParser(argparse.ArgumentParser):
+    def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
+        # argparse uses 2 for usage errors; ZBY uses 1 (DD-069).
+        super().exit(1 if status == 2 else status, message)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ZBY V0.2 解释器（开发版本）")
+    parser = _CliArgumentParser(description="ZBY V0.2 解释器（开发版本）")
     parser.add_argument("source", type=Path, help="待执行 .zby 源文件")
     parser.add_argument("--max-call-depth", type=int, default=128,
                         help="原型函数调用深度上限，默认128（非正式规范默认值）")
