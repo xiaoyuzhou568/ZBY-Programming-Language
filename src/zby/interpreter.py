@@ -572,10 +572,10 @@ class Interpreter:
         args = self.checked_args(call, specs)
         if len(self.call_stack) >= self.max_call_depth:
             self.fail("ResourceError", "函数调用深度超过当前原型上限", call)
+        return_type = self.check_type_ref(func.return_type, allow_void=True)
         caller = self.scope
         self.scope = Scope(self.global_scope)
         self.call_stack.append(f"{func.name}() @ {call.span.start.line}:{call.span.start.column}")
-        return_type = self.check_type_ref(func.return_type, allow_void=True)
         self.return_types.append(return_type)
         try:
             for p, v, spec in zip(func.parameters, args, specs):
@@ -594,6 +594,9 @@ class Interpreter:
             if return_type != "void":
                 self.fail("ValueError", "非 void 函数执行到末尾却没有 return", func)
             return VOID
+        except RecursionError:
+            # Capture the active ZBY frames before the finally block removes them.
+            self.fail("ResourceError", "函数调用耗尽解释器递归资源", call)
         finally:
             self.return_types.pop()
             self.call_stack.pop()
