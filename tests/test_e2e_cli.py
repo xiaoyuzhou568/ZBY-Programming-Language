@@ -263,13 +263,47 @@ print(calc());'''
         self.assertIn("divide() @ 2:", s)
         self.assertNotIn("Traceback", s)
 
+    def test_host_recursion_errors_use_zby_diagnostics(self):
+        expression_recursion = """fn f(n: int) -> int {
+    return n + (f(n + 1) + 0);
+}
+f(0);"""
+        void_recursion = """fn f() -> void {
+    f();
+}
+f();"""
+        for source, args, recursive_location in (
+            (expression_recursion, (), "2:17"),
+            (void_recursion, ("--max-call-depth", "500"), "2:5"),
+        ):
+            with self.subTest(extra_args=args):
+                result = self.execute(source, extra_args=args)
+                stderr = result.stderr.decode("utf-8")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(": ResourceError:", stderr)
+                self.assertNotIn("Traceback", stderr)
+                self.assertNotIn("RecursionError", stderr)
+                path = stderr.split("ZBY 调用路径（外层 → 内层）：\n", 1)
+                self.assertEqual(len(path), 2)
+                entries = path[1].splitlines()
+                recursive_frame = f"  f() @ {recursive_location}"
+                self.assertEqual(entries[:2], ["  f() @ 4:1", recursive_frame])
+                self.assertRegex(entries[2], r"^  \.\.\. 省略 [1-9][0-9]* 层调用 \.\.\.$")
+                self.assertEqual(entries[3:], [recursive_frame] * 10)
+
     def test_recursive_call_limit_reports_resource_error(self):
         src = 'fn loop() -> void { loop(); }\nloop();'
         result = self.execute(src, extra_args=("--max-call-depth", "4"))
+        stderr = result.stderr.decode("utf-8")
         self.assertEqual(result.returncode, 1)
-        self.assertIn(b"ResourceError", result.stderr)
-        self.assertIn(b"loop()", result.stderr)
-        self.assertNotIn(b"RecursionError", result.stderr)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(": ResourceError: 函数调用深度超过当前原型上限", stderr)
+        self.assertNotIn("Traceback", stderr)
+        self.assertNotIn("RecursionError", stderr)
+        path = stderr.split("ZBY 调用路径（外层 → 内层）：\n", 1)
+        self.assertEqual(len(path), 2)
+        self.assertEqual(path[1].splitlines(), ["  loop() @ 2:1"] + ["  loop() @ 1:21"] * 3)
 
     def test_invalid_call_limit_returns_one(self):
         result = self.execute('print("hi");', extra_args=("--max-call-depth", "0"))
