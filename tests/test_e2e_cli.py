@@ -20,11 +20,44 @@ class InterpreterBlackBoxTests(unittest.TestCase):
             return self.invoke(path, input_bytes=input_bytes, extra_args=extra_args)
 
     def invoke(self, path: Path, *, input_bytes: bytes = b"", extra_args: tuple[str, ...] = ()) -> subprocess.CompletedProcess[bytes]:
+        return self.run_cli("zby.interpreter", *extra_args, str(path), input_bytes=input_bytes)
+
+    def run_cli(self, module: str, *args: str, input_bytes: bytes = b"") -> subprocess.CompletedProcess[bytes]:
         return subprocess.run(
-            [sys.executable, "-m", "zby.interpreter", *extra_args, str(path)],
+            [sys.executable, "-m", module, *args],
             cwd=ROOT, env=ENV, input=input_bytes,
             capture_output=True, timeout=10, check=False,
         )
+
+    def test_usage_errors_return_one(self):
+        source = "examples/input_demo.zby"
+        for args, message in (
+            ((), b"the following arguments are required: source"),
+            (("--nonesuch", source), b"unrecognized arguments: --nonesuch"),
+            (("--max-call-depth", "abc", source), b"invalid int value: 'abc'"),
+            ((source, "--max-call-depth"), b"--max-call-depth: expected one argument"),
+        ):
+            with self.subTest(args=args):
+                result = self.run_cli("zby", *args)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"usage:", result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+
+    def test_help_returns_zero_with_usage_on_stdout(self):
+        result = self.run_cli("zby", "--help")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(b"usage:", result.stdout)
+        self.assertIn(b"source", result.stdout)
+        self.assertIn(b"--max-call-depth", result.stdout)
+        self.assertEqual(result.stderr, b"")
+
+    def test_module_cli_runs_source_with_valid_call_limit(self):
+        result = self.run_cli("zby", "--max-call-depth", "4", "examples/input_demo.zby", input_bytes=b"Ada\n")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "姓名: 你好, Ada\n".encode("utf-8"))
+        self.assertEqual(result.stderr, b"")
 
     def test_run_scorebook_end_to_end(self):
         result = self.invoke(ROOT / "examples/scorebook.zby")
@@ -243,6 +276,7 @@ print(calc());'''
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, b"")
         self.assertIn("正整数".encode("utf-8"), result.stderr)
+        self.assertNotIn(b"Traceback", result.stderr)
 
     def test_missing_file_returns_one_with_input_error(self):
         path = ROOT / "examples/__no_such_file__.zby"
