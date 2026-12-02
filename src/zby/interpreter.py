@@ -750,7 +750,7 @@ def main(argv: list[str] | None = None) -> int:
                 pass
     if hasattr(sys.stdin, "reconfigure"):
         try:
-            sys.stdin.reconfigure(encoding="utf-8", newline=None)
+            sys.stdin.reconfigure(encoding="utf-8", newline="\n")
         except (OSError, ValueError):
             pass
     if args.max_call_depth < 1:

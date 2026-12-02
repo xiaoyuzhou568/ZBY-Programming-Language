@@ -71,6 +71,20 @@ class InterpreterBlackBoxTests(unittest.TestCase):
         self.assertEqual(result.stdout, "姓名: 你好, 阿明\n".encode("utf-8"))
         self.assertEqual(result.stderr, b"")
 
+    def test_input_preserves_line_content_across_newline_forms(self):
+        prefix = "姓名: 你好, ".encode("utf-8")
+        for input_bytes, expected_name in (
+            (b"a\rb\n", b"a\rb"),
+            (b"Ada\r\n", b"Ada"),
+            (b"Ada\r", b"Ada\r"),
+            (b"  Ada  \n", b"  Ada  "),
+        ):
+            with self.subTest(input_bytes=input_bytes):
+                result = self.run_cli("zby", "examples/input_demo.zby", input_bytes=input_bytes)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, prefix + expected_name + b"\n")
+                self.assertEqual(result.stderr, b"")
+
     def test_empty_input_eof_is_error(self):
         result = self.execute('print("before");\ninput();', input_bytes=b"")
         self.assertEqual(result.returncode, 1)
