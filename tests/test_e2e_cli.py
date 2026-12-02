@@ -238,6 +238,28 @@ print("before");
                 self.assertEqual(result.stdout, b"before\n")
                 self.assertIn(error, result.stderr)
 
+    def test_len_and_index_type_errors_have_source_and_types(self):
+        for source, column in (("len(1);", 5), ("print(1[0]);", 7)):
+            with self.subTest(source=source):
+                result = self.execute(source)
+                stderr = result.stderr.decode("utf-8")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(f"main.zby:1:{column}: TypeError", stderr)
+                self.assertIn(f"1 | {source}", stderr)
+                self.assertIn("期望类型：string 或数组", stderr)
+                self.assertIn("实际类型：int", stderr)
+                self.assertNotIn("Traceback", stderr)
+
+    def test_len_and_index_accept_strings_and_arrays(self):
+        result = self.execute(
+            'let nums: int[] = [7, 8];\n'
+            'print(len("hello"), len(nums), "hello"[1], nums[0]);'
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"5 2 e 7\n")
+        self.assertEqual(result.stderr, b"")
+
     def test_type_mismatch_has_source_and_types(self):
         result = self.execute('let age: int = "twenty";')
         s = result.stderr.decode("utf-8")

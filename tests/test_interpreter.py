@@ -129,6 +129,18 @@ class RuntimeErrors(unittest.TestCase):
     def test_type_mismatch(self):
         self.expect_error('let i: int = "hello";', 'TypeError', '期望 int')
 
+    def test_len_and_index_type_errors_carry_type_fields(self):
+        for source, actual in (
+            ('len(1);', 'int'),
+            ('print(1[0]);', 'int'),
+            ('len(true);', 'bool'),
+            ('print(1.5[0]);', 'float'),
+        ):
+            with self.subTest(source=source):
+                error = self.expect_error(source, 'TypeError')
+                self.assertEqual(error.expected_type, 'string 或数组')
+                self.assertEqual(error.actual_type, actual)
+
     def test_bool_not_int(self):
         self.expect_error('print(true + 1);', 'TypeError')
         self.expect_error('print(1 == 1.0);', 'TypeError')

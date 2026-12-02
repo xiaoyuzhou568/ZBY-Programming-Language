@@ -49,6 +49,7 @@
 | ERR-01 | DD-044/069 | 首次成功打印后发生除零 | stdout 保留已打印内容，stderr 报错，退出1 |
 | ERR-02 | DD-068/078 | 函数嵌套中触发类型错误 | 显示 ZBY 级调用路径及源码定位 |
 | ERR-03 | DD-071 | 递归超过设置的深度上限 | ResourceError，退出1 |
+| ERR-04 | DD-078 | 分别执行 `len(1);` 和 `print(1[0]);` | 退出码 1，stdout 为空。stderr 分别在第 1 行第 5 列和第 1 行第 7 列报告 `TypeError`，期望类型为 `string 或数组`，实际类型为 `int`，无 Python traceback |
 
 ## 验收方法
 
