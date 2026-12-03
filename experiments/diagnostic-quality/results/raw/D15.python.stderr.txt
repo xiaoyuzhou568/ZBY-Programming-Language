@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\D15\program.py", line 5, in <module>
+    print(add(2, 3, 4))
+          ~~~^^^^^^^^^
+TypeError: add() takes 2 positional arguments but 3 were given

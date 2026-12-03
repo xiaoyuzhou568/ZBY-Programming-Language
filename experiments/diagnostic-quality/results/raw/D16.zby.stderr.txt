@@ -1,0 +1,5 @@
+program.zby:3:1: TypeError: 变量 'value' 不是可调用函数
+  3 | value();
+    | ^^^^^^^
+期望类型：函数
+实际类型：int

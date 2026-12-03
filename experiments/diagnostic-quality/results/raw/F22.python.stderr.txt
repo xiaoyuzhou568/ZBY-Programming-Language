@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\F22\program.py", line 2, in <module>
+    float("1.2.3")
+    ~~~~~^^^^^^^^^
+ValueError: could not convert string to float: '1.2.3'

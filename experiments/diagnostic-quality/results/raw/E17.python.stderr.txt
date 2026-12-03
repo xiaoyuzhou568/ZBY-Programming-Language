@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\E17\program.py", line 3, in <module>
+    print(values[2])
+          ~~~~~~^^^
+IndexError: list index out of range

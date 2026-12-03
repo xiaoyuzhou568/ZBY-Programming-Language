@@ -1,0 +1,2076 @@
+{
+  "environment": "environment.json",
+  "summary": {
+    "pairs": 24,
+    "programs": 48,
+    "verified": 48,
+    "primary_pairs": 23,
+    "timeouts": 0
+  },
+  "records": [
+    {
+      "case_id": "A01",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/A01/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "LexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/A01.zby.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A01.zby.stderr.txt",
+          "bytes": 131,
+          "sha256": "393001381fdbdadc1b78b51b3f4a81bd7a516db3811cf8708949206192c6fe1e"
+        }
+      },
+      "diagnostic": {
+        "category": "LexError",
+        "detail": "字符串不能直接跨行；请使用 \\n 转义",
+        "line": 2,
+        "column": 20,
+        "end_column": 20,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": false,
+      "verified": true
+    },
+    {
+      "case_id": "A01",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/A01/program.py",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "SyntaxError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 4,
+      "raw": {
+        "stdout": {
+          "file": "raw/A01.python.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A01.python.stderr.txt",
+          "bytes": 198,
+          "sha256": "72353bd9de01b5e8b70a09ff553ed62cd57ac9a3fb78242b01a43d7ded546860"
+        }
+      },
+      "diagnostic": {
+        "category": "SyntaxError",
+        "detail": "unterminated string literal (detected at line 2)\r",
+        "line": 2,
+        "column": 7,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "A02",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/A02/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 6
+      },
+      "expected_category": "SyntaxError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/A02.zby.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A02.zby.stderr.txt",
+          "bytes": 81,
+          "sha256": "3c2448568a52d64183527c3167b385b1c1acf9f1a38b335a528353ee7972b445"
+        }
+      },
+      "diagnostic": {
+        "category": "SyntaxError",
+        "detail": "期望 ')'，实际为 文件结束",
+        "line": 3,
+        "column": 1,
+        "end_column": 1,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": false,
+      "display_span_covers_reference": false,
+      "verified": true
+    },
+    {
+      "case_id": "A02",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/A02/program.py",
+      "reference": {
+        "line": 2,
+        "column": 6
+      },
+      "expected_category": "SyntaxError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 4,
+      "raw": {
+        "stdout": {
+          "file": "raw/A02.python.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A02.python.stderr.txt",
+          "bytes": 159,
+          "sha256": "8790b873e1abfc018b5428a63059ce5d17b6d40f803bfde0e8f880420295ea81"
+        }
+      },
+      "diagnostic": {
+        "category": "SyntaxError",
+        "detail": "'(' was never closed\r",
+        "line": 2,
+        "column": 6,
+        "end_column": 6,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "A03",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/A03/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 11
+      },
+      "expected_category": "SyntaxError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/A03.zby.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A03.zby.stderr.txt",
+          "bytes": 106,
+          "sha256": "56c98d103b9599bddf15efc906e3361dc7aa623e2b27351b96e31c9d1b72527e"
+        }
+      },
+      "diagnostic": {
+        "category": "SyntaxError",
+        "detail": "此处期望表达式，实际为 ')'",
+        "line": 2,
+        "column": 11,
+        "end_column": 11,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "A03",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/A03/program.py",
+      "reference": {
+        "line": 2,
+        "column": 11
+      },
+      "expected_category": "SyntaxError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 4,
+      "raw": {
+        "stdout": {
+          "file": "raw/A03.python.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A03.python.stderr.txt",
+          "bytes": 161,
+          "sha256": "0aece172d22d1400bf2f4fbd7048263829c92289d32cd4650de1bb2029bcd12c"
+        }
+      },
+      "diagnostic": {
+        "category": "SyntaxError",
+        "detail": "invalid syntax\r",
+        "line": 2,
+        "column": 11,
+        "end_column": 11,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "A04",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/A04/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "LexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/A04.zby.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A04.zby.stderr.txt",
+          "bytes": 63,
+          "sha256": "8d8b10429784ad583c039f65a7f1ce7c0453c28fc301415c90aa8749cf46d914"
+        }
+      },
+      "diagnostic": {
+        "category": "LexError",
+        "detail": "非法字符 U+003F",
+        "line": 2,
+        "column": 1,
+        "end_column": 1,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "A04",
+      "group": "词法与语法",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/A04/program.py",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "SyntaxError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 4,
+      "raw": {
+        "stdout": {
+          "file": "raw/A04.python.stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "raw/A04.python.stderr.txt",
+          "bytes": 141,
+          "sha256": "7693b19c6de0f23a6f37717887d3a3801402caa7256ba410f401e9d2cfd9bf13"
+        }
+      },
+      "diagnostic": {
+        "category": "SyntaxError",
+        "detail": "invalid syntax\r",
+        "line": 2,
+        "column": 1,
+        "end_column": 1,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B05",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/B05/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 7
+      },
+      "expected_category": "NameError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/B05.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/B05.zby.stderr.txt",
+          "bytes": 87,
+          "sha256": "1300c5360725baa371d30d5d9c09f812c67eb3baba6365c1920946a4fe43ea6c"
+        }
+      },
+      "diagnostic": {
+        "category": "NameError",
+        "detail": "未定义变量 'totl'",
+        "line": 3,
+        "column": 7,
+        "end_column": 10,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B05",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/B05/program.py",
+      "reference": {
+        "line": 3,
+        "column": 7
+      },
+      "expected_category": "NameError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/B05.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/B05.python.stderr.txt",
+          "bytes": 243,
+          "sha256": "3c6b9c376788f1ee8bcac2036a824a0778073425f7b78cd8ea5eb9efe9d7803d"
+        }
+      },
+      "diagnostic": {
+        "category": "NameError",
+        "detail": "name 'totl' is not defined. Did you mean: 'total'?\r",
+        "line": 3,
+        "column": 7,
+        "end_column": 10,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": true
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B06",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/B06/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "NameError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/B06.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/B06.zby.stderr.txt",
+          "bytes": 109,
+          "sha256": "10ec684141e6439c886f7c95ee14cb67033c966e4aa4357e49b2e4c385e54b9e"
+        }
+      },
+      "diagnostic": {
+        "category": "NameError",
+        "detail": "函数 'announcee' 在调用时尚未注册",
+        "line": 3,
+        "column": 1,
+        "end_column": 11,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B06",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/B06/program.py",
+      "reference": {
+        "line": 5,
+        "column": 1
+      },
+      "expected_category": "NameError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/B06.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/B06.python.stderr.txt",
+          "bytes": 250,
+          "sha256": "26ed7ebb277a979b06278d3963302151085c69c24e5092486082bdae16b210db"
+        }
+      },
+      "diagnostic": {
+        "category": "NameError",
+        "detail": "name 'announcee' is not defined. Did you mean: 'announce'?\r",
+        "line": 5,
+        "column": 1,
+        "end_column": 9,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": true
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B07",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/B07/program.zby",
+      "reference": {
+        "line": 4,
+        "column": 7
+      },
+      "expected_category": "NameError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/B07.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/B07.zby.stderr.txt",
+          "bytes": 115,
+          "sha256": "8ba839360785490e3b32925a499a1d0199bc30a73b1b25cbcad7e97a74cfc7fb"
+        }
+      },
+      "diagnostic": {
+        "category": "NameError",
+        "detail": "结构体 Student 不存在字段 'nmae'",
+        "line": 4,
+        "column": 7,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B07",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/B07/program.py",
+      "reference": {
+        "line": 9,
+        "column": 7
+      },
+      "expected_category": "AttributeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/B07.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/B07.python.stderr.txt",
+          "bytes": 248,
+          "sha256": "5fc833a8ed916d1038efb3dca1fa9f88679b28c4bf6fd699d51f8d39d9f054ba"
+        }
+      },
+      "diagnostic": {
+        "category": "AttributeError",
+        "detail": "'Student' object has no attribute 'nmae'\r",
+        "line": 9,
+        "column": 7,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B08",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/B08/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 11
+      },
+      "expected_category": "NameError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/B08.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/B08.zby.stderr.txt",
+          "bytes": 163,
+          "sha256": "db21b68784b0713dd08fda475c0f649878bb68a5fb376a865ea2e772561fc8d2"
+        }
+      },
+      "diagnostic": {
+        "category": "NameError",
+        "detail": "未定义变量 'value'",
+        "line": 3,
+        "column": 11,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": true,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "B08",
+      "group": "名称与作用域",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/B08/program.py",
+      "reference": {
+        "line": 3,
+        "column": 11
+      },
+      "expected_category": "UnboundLocalError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 8,
+      "raw": {
+        "stdout": {
+          "file": "raw/B08.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/B08.python.stderr.txt",
+          "bytes": 428,
+          "sha256": "53c84ec0a67d3c9b434daec9a308a94cc583af54403a0f1cbdbb6331138e9008"
+        }
+      },
+      "diagnostic": {
+        "category": "UnboundLocalError",
+        "detail": "cannot access local variable 'value' where it is not associated with a value\r",
+        "line": 3,
+        "column": 11,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": true,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C09",
+      "group": "类型错误",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/C09/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C09.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/C09.zby.stderr.txt",
+          "bytes": 193,
+          "sha256": "68e54f047d51938ceab25a35e15cde737d8fdf485b9dcc14e0975ca50ed695cb"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "+ 不支持 int 与 string 混合运算",
+        "line": 2,
+        "column": 7,
+        "end_column": 13,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": true,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C09",
+      "group": "类型错误",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/C09/program.py",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C09.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/C09.python.stderr.txt",
+          "bytes": 249,
+          "sha256": "700b1c1d67cddaee76f603aeeddfec7d15ddf464128d3621ea9049456b090691"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "unsupported operand type(s) for +: 'int' and 'str'\r",
+        "line": 2,
+        "column": 7,
+        "end_column": 13,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C10",
+      "group": "类型错误",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/C10/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C10.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/C10.zby.stderr.txt",
+          "bytes": 154,
+          "sha256": "3279f7b967a49091a538a005a0ad37d592898438452daba8ebee0238ce774c3f"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "运算符 - 不支持 string",
+        "line": 2,
+        "column": 7,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": true,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C10",
+      "group": "类型错误",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/C10/program.py",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C10.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/C10.python.stderr.txt",
+          "bytes": 253,
+          "sha256": "dc6edc015b48c26f2cad7d66ffa7c738a37eb2b10f6b91395813a64a48fbe842"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "unsupported operand type(s) for -: 'str' and 'str'\r",
+        "line": 2,
+        "column": 7,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C11",
+      "group": "类型错误",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/C11/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 5
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C11.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/C11.zby.stderr.txt",
+          "bytes": 136,
+          "sha256": "b4885cb4b547da925fcda8c8e801c53586a0c66f4d6d7f84a771fb23763765ca"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "len 仅接受 string 或数组",
+        "line": 2,
+        "column": 5,
+        "end_column": 5,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": true,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C11",
+      "group": "类型错误",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/C11/program.py",
+      "reference": {
+        "line": 2,
+        "column": 5
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C11.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/C11.python.stderr.txt",
+          "bytes": 217,
+          "sha256": "c60efcdbd9dd056936028d2ca17188eecad9dc9a651f1aac3f787fa37ff48d43"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "object of type 'int' has no len()\r",
+        "line": 2,
+        "column": 1,
+        "end_column": 6,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C12",
+      "group": "类型错误",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/C12/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 14
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C12.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/C12.zby.stderr.txt",
+          "bytes": 170,
+          "sha256": "1df00c4a83ff7382e03a9ff4aae209bd7d00a97f8d7641bc6f0e353fa982c5ca"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "期望 int，实际 string；不允许隐式转换",
+        "line": 3,
+        "column": 14,
+        "end_column": 16,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": true,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C12",
+      "group": "类型错误",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/C12/program.py",
+      "reference": {
+        "line": 3,
+        "column": 14
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C12.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/C12.python.stderr.txt",
+          "bytes": 255,
+          "sha256": "d097e2aabea2e41ab1f0e44399708e1f12da2f96a59af5ffc9bc80d19692cb24"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "list indices must be integers or slices, not str\r",
+        "line": 3,
+        "column": 7,
+        "end_column": 17,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C13",
+      "group": "类型错误",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/C13/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C13.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/C13.zby.stderr.txt",
+          "bytes": 156,
+          "sha256": "2512c8e9a8bce38587630c2cf717f8633b0c26c736e1b2736bd9d74f8cdadf5d"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "字符串不可变，不能对字符位置赋值",
+        "line": 3,
+        "column": 1,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": true,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "C13",
+      "group": "类型错误",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/C13/program.py",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/C13.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/C13.python.stderr.txt",
+          "bytes": 237,
+          "sha256": "ee554f852ab1753c7b04b8c6049070f901226bc380f143a28552be1984284fcd"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "'str' object does not support item assignment\r",
+        "line": 3,
+        "column": 1,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "D14",
+      "group": "函数调用",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/D14/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 7
+      },
+      "expected_category": "ArgumentError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/D14.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/D14.zby.stderr.txt",
+          "bytes": 106,
+          "sha256": "df7b7354d05dfab35a1211e89bff76ecc9336b57f09f0d73fdc4cb2037e0fb01"
+        }
+      },
+      "diagnostic": {
+        "category": "ArgumentError",
+        "detail": "期望 2 个参数，实际 1 个",
+        "line": 3,
+        "column": 7,
+        "end_column": 12,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "D14",
+      "group": "函数调用",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/D14/program.py",
+      "reference": {
+        "line": 5,
+        "column": 7
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/D14.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/D14.python.stderr.txt",
+          "bytes": 246,
+          "sha256": "960f059d7f25e8f53cdabba23bd63feee1abdcdd5715e24a78b8463f0322f0ef"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "add() missing 1 required positional argument: 'b'\r",
+        "line": 5,
+        "column": 7,
+        "end_column": 12,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "D15",
+      "group": "函数调用",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/D15/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 7
+      },
+      "expected_category": "ArgumentError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/D15.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/D15.zby.stderr.txt",
+          "bytes": 118,
+          "sha256": "337e388d20197bbbc801acf96eeea08a2593cc932c8c8a592ba1ad933c56f835"
+        }
+      },
+      "diagnostic": {
+        "category": "ArgumentError",
+        "detail": "期望 2 个参数，实际 3 个",
+        "line": 3,
+        "column": 7,
+        "end_column": 18,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "D15",
+      "group": "函数调用",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/D15/program.py",
+      "reference": {
+        "line": 5,
+        "column": 7
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/D15.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/D15.python.stderr.txt",
+          "bytes": 260,
+          "sha256": "03ceef84ae752d913b7a6e92cf26b0a9eb26a1b5aed54bdd728be5b37b8fdbd4"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "add() takes 2 positional arguments but 3 were given\r",
+        "line": 5,
+        "column": 7,
+        "end_column": 18,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "D16",
+      "group": "函数调用",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/D16/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/D16.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/D16.zby.stderr.txt",
+          "bytes": 135,
+          "sha256": "153c841e8c40c55210647c4a756c708c515aeac206a188d150a04a9ad56c82cc"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "变量 'value' 不是可调用函数",
+        "line": 3,
+        "column": 1,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": true,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "D16",
+      "group": "函数调用",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/D16/program.py",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/D16.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/D16.python.stderr.txt",
+          "bytes": 214,
+          "sha256": "f78d9bffc637ca4f755c4ab24ad6a9b645c9f289ba519bf356d93498c726eaf4"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "'int' object is not callable\r",
+        "line": 3,
+        "column": 1,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E17",
+      "group": "数组与结构体",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/E17/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 7
+      },
+      "expected_category": "IndexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/E17.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/E17.zby.stderr.txt",
+          "bytes": 94,
+          "sha256": "8b21f640de5f25a8f49c7f60ac10fb0b7b62592ff22f25cc4f988cbf20e10864"
+        }
+      },
+      "diagnostic": {
+        "category": "IndexError",
+        "detail": "数组下标越界",
+        "line": 3,
+        "column": 7,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E17",
+      "group": "数组与结构体",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/E17/program.py",
+      "reference": {
+        "line": 3,
+        "column": 7
+      },
+      "expected_category": "IndexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/E17.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/E17.python.stderr.txt",
+          "bytes": 227,
+          "sha256": "3c12ea50b4843eb59775ab66f4a46e4149ceed78baf98ffcb38d0a41798c99c4"
+        }
+      },
+      "diagnostic": {
+        "category": "IndexError",
+        "detail": "list index out of range\r",
+        "line": 3,
+        "column": 7,
+        "end_column": 15,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E18",
+      "group": "数组与结构体",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/E18/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "IndexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/E18.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/E18.zby.stderr.txt",
+          "bytes": 91,
+          "sha256": "97f11e9ef5f08794ca952947623003f451154f53ea19e697b6a2a58715f40a49"
+        }
+      },
+      "diagnostic": {
+        "category": "IndexError",
+        "detail": "数组赋值下标越界",
+        "line": 3,
+        "column": 1,
+        "end_column": 9,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E18",
+      "group": "数组与结构体",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/E18/program.py",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "IndexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/E18.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/E18.python.stderr.txt",
+          "bytes": 229,
+          "sha256": "7e6b1d441f008f21c1fd83793de2b2b0255ec153185f1e05f03b02f8dcaf5180"
+        }
+      },
+      "diagnostic": {
+        "category": "IndexError",
+        "detail": "list assignment index out of range\r",
+        "line": 3,
+        "column": 1,
+        "end_column": 9,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E19",
+      "group": "数组与结构体",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/E19/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "ValueError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/E19.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/E19.zby.stderr.txt",
+          "bytes": 99,
+          "sha256": "bd276cdda47ece07568686f6f0c6fe7a449c172f2f2932e48fd58a4051e32a6f"
+        }
+      },
+      "diagnostic": {
+        "category": "ValueError",
+        "detail": "不能从空数组中 pop 元素",
+        "line": 3,
+        "column": 1,
+        "end_column": 11,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E19",
+      "group": "数组与结构体",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/E19/program.py",
+      "reference": {
+        "line": 3,
+        "column": 1
+      },
+      "expected_category": "IndexError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/E19.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/E19.python.stderr.txt",
+          "bytes": 216,
+          "sha256": "2d3e3466312f3a2e670d5c0375725d28887b0664e66e863267c466d81d4bd12a"
+        }
+      },
+      "diagnostic": {
+        "category": "IndexError",
+        "detail": "pop from empty list\r",
+        "line": 3,
+        "column": 1,
+        "end_column": 12,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E20",
+      "group": "数组与结构体",
+      "primary": false,
+      "system": "zby",
+      "source_file": "cases/E20/program.zby",
+      "reference": {
+        "line": 3,
+        "column": 21
+      },
+      "expected_category": "ValueError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/E20.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/E20.zby.stderr.txt",
+          "bytes": 196,
+          "sha256": "1a09cb9b77673543f611aa7d8ac2c6e1e5ec28b6e491d5ea552906b98564c4fc"
+        }
+      },
+      "diagnostic": {
+        "category": "ValueError",
+        "detail": "结构体字段不完整或非法；缺少 ['score']，未知 []",
+        "line": 3,
+        "column": 21,
+        "end_column": 43,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "E20",
+      "group": "数组与结构体",
+      "primary": false,
+      "system": "python",
+      "source_file": "cases/E20/program.py",
+      "reference": {
+        "line": 9,
+        "column": 8
+      },
+      "expected_category": "TypeError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 4,
+      "raw": {
+        "stdout": {
+          "file": "raw/E20.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/E20.python.stderr.txt",
+          "bytes": 258,
+          "sha256": "a03a5509af43e20660cdac899a1ef2907d38b944f4ec2d0128055db7d16bbe6f"
+        }
+      },
+      "diagnostic": {
+        "category": "TypeError",
+        "detail": "Student.__init__() missing 1 required positional argument: 'score'\r",
+        "line": 9,
+        "column": null,
+        "end_column": null,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": false,
+      "verified": true
+    },
+    {
+      "case_id": "F21",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/F21/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "ValueError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/F21.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/F21.zby.stderr.txt",
+          "bytes": 95,
+          "sha256": "31b0c91325fbc0860909592c6467b636e491780e4c5e308a205c604e9f4c4eee"
+        }
+      },
+      "diagnostic": {
+        "category": "ValueError",
+        "detail": "整数文本格式非法",
+        "line": 2,
+        "column": 1,
+        "end_column": 13,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F21",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/F21/program.py",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "ValueError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/F21.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/F21.python.stderr.txt",
+          "bytes": 238,
+          "sha256": "c4e90bcd5745090e4e8218820d89cb242611c8e0ba7183cf68e85118f5eefc71"
+        }
+      },
+      "diagnostic": {
+        "category": "ValueError",
+        "detail": "invalid literal for int() with base 10: '12x'\r",
+        "line": 2,
+        "column": 1,
+        "end_column": 10,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F22",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/F22/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "ValueError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/F22.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/F22.zby.stderr.txt",
+          "bytes": 103,
+          "sha256": "7fe1f6fad6b0767e243e37c593eff70c2069622bbd1623e5d9d738731db91b3c"
+        }
+      },
+      "diagnostic": {
+        "category": "ValueError",
+        "detail": "浮点文本格式非法",
+        "line": 2,
+        "column": 1,
+        "end_column": 17,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F22",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/F22/program.py",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "ValueError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/F22.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/F22.python.stderr.txt",
+          "bytes": 243,
+          "sha256": "26d2d03ce9bba885a7aab832f352bcd03fabded03bb477d2b37ee2a5b6ef6b02"
+        }
+      },
+      "diagnostic": {
+        "category": "ValueError",
+        "detail": "could not convert string to float: '1.2.3'\r",
+        "line": 2,
+        "column": 1,
+        "end_column": 14,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F23",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/F23/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "ZeroDivisionError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/F23.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/F23.zby.stderr.txt",
+          "bytes": 93,
+          "sha256": "da5ff38e1b366beed1aad92950e703df5300d04ffaa1d77331ef215c327b0bc6"
+        }
+      },
+      "diagnostic": {
+        "category": "ZeroDivisionError",
+        "detail": "除数不能为零",
+        "line": 2,
+        "column": 7,
+        "end_column": 11,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F23",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/F23/program.py",
+      "reference": {
+        "line": 2,
+        "column": 7
+      },
+      "expected_category": "ZeroDivisionError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/F23.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/F23.python.stderr.txt",
+          "bytes": 219,
+          "sha256": "97c01fb808b217601cbae29c32ab0b209a785771ffa45735f01d0b45a5b838a1"
+        }
+      },
+      "diagnostic": {
+        "category": "ZeroDivisionError",
+        "detail": "division by zero\r",
+        "line": 2,
+        "column": 7,
+        "end_column": 11,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F24",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "zby",
+      "source_file": "cases/F24/program.zby",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "InputError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 3,
+      "raw": {
+        "stdout": {
+          "file": "raw/F24.zby.stdout.txt",
+          "bytes": 7,
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        },
+        "stderr": {
+          "file": "raw/F24.zby.stderr.txt",
+          "bytes": 86,
+          "sha256": "3a4bef16b191b495f8fba89712aac8cc91ace386ece80e1a4146ecc12ab147dc"
+        }
+      },
+      "diagnostic": {
+        "category": "InputError",
+        "detail": "输入流已结束（EOF）",
+        "line": 2,
+        "column": 1,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": false,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    },
+    {
+      "case_id": "F24",
+      "group": "输入与数值转换",
+      "primary": true,
+      "system": "python",
+      "source_file": "cases/F24/program.py",
+      "reference": {
+        "line": 2,
+        "column": 1
+      },
+      "expected_category": "EOFError",
+      "exit_code": 1,
+      "timed_out": false,
+      "before_as_expected": true,
+      "stderr_lines": 5,
+      "raw": {
+        "stdout": {
+          "file": "raw/F24.python.stdout.txt",
+          "bytes": 8,
+          "sha256": "a6456ed3bde94789512c42c563637b929da22b9b5611962bd2c8ff63343d8195"
+        },
+        "stderr": {
+          "file": "raw/F24.python.stderr.txt",
+          "bytes": 208,
+          "sha256": "6ef584ac136d0ac4b216438d628388b3d384f2317db7e22cb7fced8f91b241dd"
+        }
+      },
+      "diagnostic": {
+        "category": "EOFError",
+        "detail": "EOF when reading a line\r",
+        "line": 2,
+        "column": 1,
+        "end_column": 7,
+        "source_excerpt": true,
+        "has_call_context": false,
+        "has_stack_format": true,
+        "expected_actual_fields": false,
+        "explicit_suggestion": false
+      },
+      "reference_line_matches": true,
+      "display_span_covers_reference": true,
+      "verified": true
+    }
+  ]
+}

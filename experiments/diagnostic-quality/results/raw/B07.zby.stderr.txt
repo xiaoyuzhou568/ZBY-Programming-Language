@@ -1,0 +1,3 @@
+program.zby:4:7: NameError: 结构体 Student 不存在字段 'nmae'
+  4 | print(item.nmae);
+    |       ^^^^^^^^^

@@ -1,0 +1,13 @@
+cohort,order,task_id,case_id,system,source,goal,expected_stdout
+X,1,T5,E17,B,cases/E17/program.zby,读取列表中的第二个元素，使第二行打印 20。,before\n20\n
+X,2,T4,D14,A,cases/D14/program.py,按原签名计算 2 和 3 的和，使第二行打印 5。,before\n5\n
+X,3,T3,C09,A,cases/C09/program.py,保留加法并让它计算两个整数的和，使第二行打印 5。,before\n5\n
+X,4,T1,A01,A,cases/A01/program.py,补全被截断的输出语句，使第二行打印 unfinished。,before\nunfinished\n
+X,5,T6,F21,B,cases/F21/program.zby,保留文本转整数的步骤，转换预期的文本，使第二行打印 12。,before\n12\n
+X,6,T2,B05,B,cases/B05/program.zby,读取已有的 total 变量，使第二行打印 4。,before\n4\n
+Y,1,T4,D14,B,cases/D14/program.zby,按原签名计算 2 和 3 的和，使第二行打印 5。,before\n5\n
+Y,2,T5,E17,A,cases/E17/program.py,读取列表中的第二个元素，使第二行打印 20。,before\n20\n
+Y,3,T1,A01,B,cases/A01/program.zby,补全被截断的输出语句，使第二行打印 unfinished。,before\nunfinished\n
+Y,4,T6,F21,A,cases/F21/program.py,保留文本转整数的步骤，转换预期的文本，使第二行打印 12。,before\n12\n
+Y,5,T2,B05,A,cases/B05/program.py,读取已有的 total 变量，使第二行打印 4。,before\n4\n
+Y,6,T3,C09,B,cases/C09/program.zby,保留加法并让它计算两个整数的和，使第二行打印 5。,before\n5\n

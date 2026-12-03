@@ -1,0 +1,5 @@
+program.zby:2:7: TypeError: 运算符 - 不支持 string
+  2 | print("4" - "1");
+    |       ^^^^^^^^^
+期望类型：int 或 float
+实际类型：string

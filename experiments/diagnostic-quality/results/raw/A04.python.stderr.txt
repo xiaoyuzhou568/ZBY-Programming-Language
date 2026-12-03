@@ -1,0 +1,4 @@
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\A04\program.py", line 2
+    ?
+    ^
+SyntaxError: invalid syntax

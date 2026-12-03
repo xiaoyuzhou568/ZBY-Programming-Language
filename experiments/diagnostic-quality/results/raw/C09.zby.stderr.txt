@@ -1,0 +1,5 @@
+program.zby:2:7: TypeError: + 不支持 int 与 string 混合运算
+  2 | print(3 + "2");
+    |       ^^^^^^^
+期望类型：同类型的 int 或 float 或 string
+实际类型：int 与 string

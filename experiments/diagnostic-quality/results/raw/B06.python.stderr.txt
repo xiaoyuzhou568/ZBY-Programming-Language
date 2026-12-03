@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\B06\program.py", line 5, in <module>
+    announcee()
+    ^^^^^^^^^
+NameError: name 'announcee' is not defined. Did you mean: 'announce'?

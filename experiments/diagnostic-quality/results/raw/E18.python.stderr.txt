@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\E18\program.py", line 3, in <module>
+    values[2] = 7
+    ~~~~~~^^^
+IndexError: list assignment index out of range

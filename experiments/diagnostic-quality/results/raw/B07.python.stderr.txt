@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\B07\program.py", line 9, in <module>
+    print(item.nmae)
+          ^^^^^^^^^
+AttributeError: 'Student' object has no attribute 'nmae'

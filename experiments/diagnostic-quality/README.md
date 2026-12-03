@@ -10,6 +10,8 @@ python experiments/diagnostic-quality/score.py experiments/diagnostic-quality/re
 
 指定新的输出目录可并列保存原始交付结果和复跑结果。直接运行 `run.py` 则写入本目录的 `results/`。运行器检查冻结实现的 Git 树。每个案例使用同一空输入、独立进程和 5 秒超时。程序失败是预期现象，采集命令以 0 表示 48 个程序的退出码、错误类别和前置输出均验证成功。
 
+对默认 `results/` 的数据运行 `python experiments/diagnostic-quality/summarize_capture.py` 可重新生成分类表和逐组对照。已安装 Matplotlib 时运行 `python experiments/diagnostic-quality/render_chart.py` 可重绘定位图。图表脚本的依赖与采集、复跑和人工评分计算分开。
+
 | 内容 | 文件 |
 |---|---|
 | 24 组配对、错误意图、预期类别、参考位置和可比性 | [案例清单](cases.json) · [48 个源文件](cases/) |

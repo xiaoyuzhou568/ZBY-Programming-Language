@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\C12\program.py", line 3, in <module>
+    print(values["0"])
+          ~~~~~~^^^^^
+TypeError: list indices must be integers or slices, not str

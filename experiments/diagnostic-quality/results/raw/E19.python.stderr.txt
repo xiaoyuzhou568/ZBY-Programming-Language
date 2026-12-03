@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\E19\program.py", line 3, in <module>
+    values.pop()
+    ~~~~~~~~~~^^
+IndexError: pop from empty list

@@ -1,0 +1,20 @@
+{
+  "captured_at": "2026-12-03T22:31:28+08:00",
+  "os": "Windows-11-10.0.26200-SP0",
+  "architecture": "AMD64",
+  "logical_cpus": 28,
+  "python_implementation": "CPython",
+  "python_version": "3.13.3",
+  "git_branch": "experiment/diagnostic-quality",
+  "git_commit": "9b0d8c25aaa0443b36e41fe4905db715be7ac63a",
+  "git_worktree_dirty_at_start": false,
+  "zby_base_commit": "decfa423d22d1aa1ab29650ce599e5b7eeccdda2",
+  "zby_source_tree": "de02478f141716c33efe0e3fe4d085829555f796",
+  "timeout_seconds": 5,
+  "stdout_stderr_capture": "raw bytes",
+  "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONIOENCODING": "utf-8",
+    "PYTHON_COLORS": "0"
+  }
+}

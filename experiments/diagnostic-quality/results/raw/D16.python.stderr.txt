@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\D16\program.py", line 3, in <module>
+    value()
+    ~~~~~^^
+TypeError: 'int' object is not callable
