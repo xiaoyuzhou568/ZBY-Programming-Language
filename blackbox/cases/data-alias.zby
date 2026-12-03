@@ -1,0 +1,5 @@
+fn update(a: int[]) -> void { push(a, 20); }
+let a: int[] = [10];
+let alias: int[] = a;
+update(alias);
+print(pop(a), alias);

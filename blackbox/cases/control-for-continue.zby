@@ -1,0 +1,6 @@
+let i: int[] = [0];
+for (let n: int = 0; i[0] < 4; i[0] = i[0] + 1) {
+    if (i[0] == 2) { continue; }
+    print(i[0]);
+}
+print(i[0]);

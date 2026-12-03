@@ -1,0 +1,4 @@
+for (let i: int = 0; i < 3; i = i + 1) {
+    while (true) { print(i); break; }
+}
+print("done");

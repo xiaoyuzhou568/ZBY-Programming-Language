@@ -1,0 +1,1 @@
+print(not 1 < 2, true or false and false, (1 < 2) == true);

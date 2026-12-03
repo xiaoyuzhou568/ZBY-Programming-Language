@@ -1,0 +1,1044 @@
+[
+  {
+    "id": "lex-bom-comments",
+    "group": "词法",
+    "title": "BOM、中文注释与字符串中的双斜杠",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "a//b\n"
+  },
+  {
+    "id": "lex-non-ascii-id",
+    "group": "词法",
+    "title": "拒绝非 ASCII 标识符",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 1,
+      "column": 5,
+      "detail": "非法字符"
+    }
+  },
+  {
+    "id": "lex-mid-bom",
+    "group": "词法",
+    "title": "BOM 只允许位于开头",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 2,
+      "column": 1,
+      "detail": "源文件开头"
+    }
+  },
+  {
+    "id": "lex-unknown-escape",
+    "group": "词法",
+    "title": "拒绝未知转义",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 1,
+      "column": 8,
+      "detail": "不支持的字符串转义"
+    }
+  },
+  {
+    "id": "lex-source-cr",
+    "group": "词法",
+    "title": "源码的孤立 CR 非法",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 1,
+      "column": 10,
+      "detail": "孤立回车"
+    }
+  },
+  {
+    "id": "lex-leading-zero",
+    "group": "词法",
+    "title": "整数不得有前导零",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 1,
+      "column": 14,
+      "detail": "前导零"
+    }
+  },
+  {
+    "id": "lex-incomplete-exponent",
+    "group": "词法",
+    "title": "指数必须有数字",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 1,
+      "column": 8,
+      "detail": "指数部分"
+    }
+  },
+  {
+    "id": "lex-invalid-character",
+    "group": "词法",
+    "title": "非法标点阻止全文件执行",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "LexError",
+      "line": 2,
+      "column": 1,
+      "detail": "U+0040"
+    }
+  },
+  {
+    "id": "syntax-arithmetic",
+    "group": "语法与优先级",
+    "title": "乘法优先，二元减法左结合，一元负号",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "12 14 -6\n"
+  },
+  {
+    "id": "syntax-logic",
+    "group": "语法与优先级",
+    "title": "not、比较、and、or 的相对优先级",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "false true true\n"
+  },
+  {
+    "id": "syntax-comparison-chain",
+    "group": "语法与优先级",
+    "title": "无括号连续比较拒绝",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 1,
+      "column": 13,
+      "detail": "比较"
+    }
+  },
+  {
+    "id": "syntax-assignment-expression",
+    "group": "语法与优先级",
+    "title": "赋值不能充当表达式",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 2,
+      "column": 9,
+      "detail": "期望"
+    }
+  },
+  {
+    "id": "syntax-member-call",
+    "group": "语法与优先级",
+    "title": "禁止对象方法调用",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 2,
+      "column": 11,
+      "detail": "期望 '='，实际为 '('"
+    }
+  },
+  {
+    "id": "syntax-group-call",
+    "group": "语法与优先级",
+    "title": "禁止对分组后的函数名调用",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 2,
+      "column": 10,
+      "detail": "直接调用"
+    }
+  },
+  {
+    "id": "syntax-trailing-comma",
+    "group": "语法与优先级",
+    "title": "默认拒绝实参列表尾随逗号",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 1,
+      "column": 9,
+      "detail": "尾随逗号"
+    }
+  },
+  {
+    "id": "syntax-missing-semicolon",
+    "group": "语法与优先级",
+    "title": "缺少分号时报告文件结尾",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 2,
+      "column": 1,
+      "detail": "期望"
+    }
+  },
+  {
+    "id": "type-declare-reassign",
+    "group": "声明与类型",
+    "title": "固定类型重新赋值与标识符大小写",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "5 7\n"
+  },
+  {
+    "id": "type-implicit-conversion",
+    "group": "声明与类型",
+    "title": "float 不隐式转换为 int",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 18,
+      "detail": "不允许隐式转换",
+      "contains": [
+        "期望类型：int",
+        "实际类型：float"
+      ]
+    }
+  },
+  {
+    "id": "type-mixed-add",
+    "group": "声明与类型",
+    "title": "混合数值算术被拒绝",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 7,
+      "detail": "混合运算",
+      "contains": [
+        "实际类型：int 与 float"
+      ]
+    }
+  },
+  {
+    "id": "type-bool-is-not-int",
+    "group": "声明与类型",
+    "title": "布尔值不是 int",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 14,
+      "detail": "不允许隐式转换",
+      "contains": [
+        "实际类型：bool"
+      ]
+    }
+  },
+  {
+    "id": "type-duplicate-name",
+    "group": "声明与类型",
+    "title": "同一作用域重复声明",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "NameError",
+      "line": 2,
+      "column": 1,
+      "detail": "已声明"
+    }
+  },
+  {
+    "id": "type-void-variable",
+    "group": "声明与类型",
+    "title": "void 不允许用作变量类型",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 1,
+      "column": 12,
+      "detail": "期望有效类型名"
+    }
+  },
+  {
+    "id": "type-builtin-reserved",
+    "group": "声明与类型",
+    "title": "变量不得占用内置名",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "NameError",
+      "line": 1,
+      "column": 1,
+      "detail": "冲突"
+    }
+  },
+  {
+    "id": "fn-zero-and-nested",
+    "group": "函数与作用域",
+    "title": "直接调用、零实参和实参中的调用",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "5\n"
+  },
+  {
+    "id": "fn-lexical-scope",
+    "group": "函数与作用域",
+    "title": "函数使用定义环境的全局量",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "8 3\n8\n"
+  },
+  {
+    "id": "fn-recursion",
+    "group": "函数与作用域",
+    "title": "递归、返回与不同调用帧",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "120 1\n"
+  },
+  {
+    "id": "fn-access-return",
+    "group": "函数与作用域",
+    "title": "返回数组后进行下标与字段读取",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "4\n"
+  },
+  {
+    "id": "fn-before-registration",
+    "group": "函数与作用域",
+    "title": "调用需要已经注册的函数",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "NameError",
+      "line": 1,
+      "column": 1,
+      "detail": "尚未注册"
+    }
+  },
+  {
+    "id": "fn-no-function-value",
+    "group": "函数与作用域",
+    "title": "裸函数名依普通变量查找",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "NameError",
+      "line": 2,
+      "column": 7,
+      "detail": "未定义变量"
+    }
+  },
+  {
+    "id": "fn-arity-before-effects",
+    "group": "函数与作用域",
+    "title": "实参个数错误时不求值",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ArgumentError",
+      "line": 3,
+      "column": 1,
+      "detail": "期望 0 个参数"
+    }
+  },
+  {
+    "id": "fn-type-before-next-arg",
+    "group": "函数与作用域",
+    "title": "实参类型错误阻止后续实参",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 3,
+      "column": 3,
+      "detail": "不允许隐式转换"
+    }
+  },
+  {
+    "id": "fn-missing-return",
+    "group": "函数与作用域",
+    "title": "非 void 路径必须返回",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ValueError",
+      "line": 1,
+      "column": 1,
+      "detail": "没有 return"
+    }
+  },
+  {
+    "id": "control-if-elif",
+    "group": "控制流",
+    "title": "只执行首个满足条件的分支",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "2\n"
+  },
+  {
+    "id": "control-while-continue",
+    "group": "控制流",
+    "title": "while 中 continue 重新检查条件",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "1\n3\n4\n"
+  },
+  {
+    "id": "control-for-continue",
+    "group": "控制流",
+    "title": "for 使用复合更新目标且 continue 仍更新",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "0\n1\n3\n4\n"
+  },
+  {
+    "id": "control-nested-break",
+    "group": "控制流",
+    "title": "break 只退出最近循环",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "0\n1\n2\ndone\n"
+  },
+  {
+    "id": "control-short-circuit",
+    "group": "控制流",
+    "title": "短路跳过未定义名称和除零",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "false true\n"
+  },
+  {
+    "id": "control-break-outside",
+    "group": "控制流",
+    "title": "执行前拒绝循环外 break",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 2,
+      "column": 1,
+      "detail": "只能"
+    }
+  },
+  {
+    "id": "control-condition-type",
+    "group": "控制流",
+    "title": "条件不接受整数真值",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 5,
+      "detail": "不允许隐式转换",
+      "contains": [
+        "期望类型：bool"
+      ]
+    }
+  },
+  {
+    "id": "data-empty-context",
+    "group": "复合数据",
+    "title": "赋值与函数返回提供空数组元素类型",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "[]\n"
+  },
+  {
+    "id": "data-alias",
+    "group": "复合数据",
+    "title": "数组实参共享并支持原地删除尾部",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "20 [10]\n"
+  },
+  {
+    "id": "data-clone-internal-alias",
+    "group": "复合数据",
+    "title": "克隆与原对象隔离且保留内部共享",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "1 8\n"
+  },
+  {
+    "id": "data-field-order-name",
+    "group": "复合数据",
+    "title": "同名字段及结构体输出按声明顺序",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "2 S { len: [1, 2], name: \"甲\" }\n"
+  },
+  {
+    "id": "data-empty-ambiguous",
+    "group": "复合数据",
+    "title": "无类型上下文的空数组被拒绝",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 7,
+      "detail": "明确的数组类型上下文"
+    }
+  },
+  {
+    "id": "data-empty-struct",
+    "group": "复合数据",
+    "title": "冻结语法要求至少一个字段",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "SyntaxError",
+      "line": 1,
+      "column": 8,
+      "detail": "至少需要一个字段"
+    }
+  },
+  {
+    "id": "data-missing-field",
+    "group": "复合数据",
+    "title": "构造必须初始化所有字段",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ValueError",
+      "line": 2,
+      "column": 17,
+      "detail": "缺少"
+    }
+  },
+  {
+    "id": "data-negative-index",
+    "group": "复合数据",
+    "title": "负下标被拒绝",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "IndexError",
+      "line": 2,
+      "column": 9,
+      "detail": "负数"
+    }
+  },
+  {
+    "id": "data-index-invalidated",
+    "group": "复合数据",
+    "title": "右侧副作用后复查下标",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "rhs\n",
+    "diagnostic": {
+      "category": "IndexError",
+      "line": 3,
+      "column": 1,
+      "detail": "下标已失效"
+    }
+  },
+  {
+    "id": "data-string-readonly",
+    "group": "复合数据",
+    "title": "字符串下标不可赋值",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 2,
+      "column": 1,
+      "detail": "字符串不可变"
+    }
+  },
+  {
+    "id": "builtin-len",
+    "group": "内置函数",
+    "title": "字符串按码点计长、数组按元素计长",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "2 3\n"
+  },
+  {
+    "id": "builtin-len-type",
+    "group": "内置函数",
+    "title": "len 校验输入类型",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 5,
+      "detail": "仅接受",
+      "contains": [
+        "期望类型：string 或数组",
+        "实际类型：int"
+      ]
+    }
+  },
+  {
+    "id": "builtin-push-element",
+    "group": "内置函数",
+    "title": "push 校验元素类型",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 2,
+      "column": 9,
+      "detail": "不允许隐式转换"
+    }
+  },
+  {
+    "id": "builtin-pop-empty",
+    "group": "内置函数",
+    "title": "pop 拒绝空数组",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ValueError",
+      "line": 2,
+      "column": 1,
+      "detail": "空数组"
+    }
+  },
+  {
+    "id": "builtin-clone-scalar",
+    "group": "内置函数",
+    "title": "clone 拒绝标量",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 7,
+      "detail": "仅支持数组与结构体"
+    }
+  },
+  {
+    "id": "builtin-print-void",
+    "group": "内置函数",
+    "title": "print 不能消费 void 值且不求下一实参",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "before\n",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 7,
+      "detail": "void 返回值"
+    }
+  },
+  {
+    "id": "builtin-input-prompt",
+    "group": "内置函数",
+    "title": "input 提示必须为字符串",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 7,
+      "detail": "不允许隐式转换"
+    }
+  },
+  {
+    "id": "builtin-int-div-zero",
+    "group": "内置函数",
+    "title": "整数整除拒绝除零",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ZeroDivisionError",
+      "line": 1,
+      "column": 1,
+      "detail": "除数不能为零"
+    }
+  },
+  {
+    "id": "builtin-to-int-format",
+    "group": "内置函数",
+    "title": "to_int 不隐式修剪空白",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ValueError",
+      "line": 1,
+      "column": 1,
+      "detail": "整数文本格式非法"
+    }
+  },
+  {
+    "id": "builtin-to-float-overflow",
+    "group": "内置函数",
+    "title": "to_float 拒绝无限值",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ValueError",
+      "line": 1,
+      "column": 1,
+      "detail": "有限 binary64"
+    }
+  },
+  {
+    "id": "builtin-to-string-type",
+    "group": "内置函数",
+    "title": "to_string 拒绝复合值",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "TypeError",
+      "line": 1,
+      "column": 1,
+      "detail": "不接受",
+      "contains": [
+        "实际类型：int[]"
+      ]
+    }
+  },
+  {
+    "id": "num-big-int",
+    "group": "数值与转换",
+    "title": "大整数进位精确",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "1000000000000000000000000000000\n"
+  },
+  {
+    "id": "num-floor-remainder",
+    "group": "数值与转换",
+    "title": "负数组合的商余关系",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "-3 2 -3 -2\n"
+  },
+  {
+    "id": "num-binary64-ties",
+    "group": "数值与转换",
+    "title": "2^53 后双精度中点向偶舍入",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "9007199254740992.0 9007199254740996.0\n"
+  },
+  {
+    "id": "num-underflow-zero",
+    "group": "数值与转换",
+    "title": "浮点下溢保留负号、显示保留浮点类型",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "1.0 -0.0 0.0\n"
+  },
+  {
+    "id": "num-explicit-conversions",
+    "group": "数值与转换",
+    "title": "截断、十进制指数和基本值转字符串",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "-3 42 25.0 true\n"
+  },
+  {
+    "id": "num-float-division-zero",
+    "group": "数值与转换",
+    "title": "负零也是除零",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ZeroDivisionError",
+      "line": 1,
+      "column": 7,
+      "detail": "除数不能为零"
+    }
+  },
+  {
+    "id": "num-float-multiply-overflow",
+    "group": "数值与转换",
+    "title": "乘积超过有限 binary64",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ValueError",
+      "line": 1,
+      "column": 7,
+      "detail": "非有限 float"
+    }
+  },
+  {
+    "id": "io-empty-and-unicode",
+    "group": "输入输出",
+    "title": "空行、中文、首尾空格与提示",
+    "timeout_seconds": 5,
+    "stdin": "\n 中文 \r\n",
+    "exit": 0,
+    "stdout": "A> B> [] [ 中文 ]\n",
+    "host_encoding": "ascii:strict"
+  },
+  {
+    "id": "io-isolated-cr",
+    "group": "输入输出",
+    "title": "保留输入内孤立 CR 与 EOF 前孤立 CR",
+    "timeout_seconds": 5,
+    "stdin": "a\rb\nc\r",
+    "exit": 0,
+    "stdout": "a\rb\nc\r\n"
+  },
+  {
+    "id": "io-print-format",
+    "group": "输入输出",
+    "title": "空 print、Unicode 与复合字符串转义",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "\n中文 [\"a\\n\", \"\\\"\"]\n"
+  },
+  {
+    "id": "io-valid-first-line",
+    "group": "输入输出",
+    "title": "未读取的坏 UTF-8 不影响合法行",
+    "timeout_seconds": 5,
+    "exit": 0,
+    "stdout": "Ada\n",
+    "stdin_hex": "4164610aff0a"
+  },
+  {
+    "id": "io-invalid-second-line",
+    "group": "输入输出",
+    "title": "只在坏 UTF-8 所属调用位置报错",
+    "timeout_seconds": 5,
+    "exit": 1,
+    "stdout": "first> Ada\nsecond> ",
+    "diagnostic": {
+      "category": "InputError",
+      "line": 2,
+      "column": 7,
+      "detail": "不是有效的 UTF-8"
+    },
+    "stdin_hex": "4164610aff0a"
+  },
+  {
+    "id": "io-eof-after-record",
+    "group": "输入输出",
+    "title": "有效输入之后 EOF，保留已输出内容",
+    "timeout_seconds": 5,
+    "stdin": "Ada\n",
+    "exit": 1,
+    "stdout": "Ada\nnext> ",
+    "diagnostic": {
+      "category": "InputError",
+      "line": 2,
+      "column": 1,
+      "detail": "EOF"
+    }
+  },
+  {
+    "id": "cli-positive-depth",
+    "group": "CLI 与资源",
+    "title": "合法调用深度配置",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "ok\n",
+    "options": [
+      "--max-call-depth",
+      "1"
+    ]
+  },
+  {
+    "id": "cli-unknown-option",
+    "group": "CLI 与资源",
+    "title": "CLI 未知选项阻止执行",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "options": [
+      "--nonexistent"
+    ],
+    "usage_error": "unrecognized arguments: --nonexistent"
+  },
+  {
+    "id": "cli-configured-depth-limit",
+    "group": "CLI 与资源",
+    "title": "配置深度上限和 ZBY 调用路径",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ResourceError",
+      "line": 2,
+      "column": 5,
+      "detail": "调用深度超过",
+      "contains": [
+        "ZBY 调用路径",
+        "f() @ 4:1",
+        "f() @ 2:5"
+      ]
+    },
+    "options": [
+      "--max-call-depth",
+      "4"
+    ]
+  },
+  {
+    "id": "cli-host-recursion-limit",
+    "group": "CLI 与资源",
+    "title": "宿主递归异常转换为 ZBY 诊断",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "",
+    "diagnostic": {
+      "category": "ResourceError",
+      "line": 2,
+      "column": 5,
+      "detail": "耗尽解释器递归资源",
+      "contains": [
+        "ZBY 调用路径",
+        "省略"
+      ]
+    },
+    "options": [
+      "--max-call-depth",
+      "500"
+    ]
+  },
+  {
+    "id": "cli-first-error-keeps-output",
+    "group": "CLI 与资源",
+    "title": "执行错误保留已输出内容并终止",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 1,
+    "stdout": "before\n",
+    "diagnostic": {
+      "category": "ZeroDivisionError",
+      "line": 2,
+      "column": 7,
+      "detail": "除数不能为零"
+    }
+  }
+]
