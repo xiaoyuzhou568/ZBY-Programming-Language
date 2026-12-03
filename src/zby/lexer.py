@@ -94,9 +94,13 @@ class Lexer:
             self.column += 1
         return c
 
-    def error(self, reason: str, at: Position | None = None) -> None:
+    def error(self, reason: str, at: Position | None = None, *,
+              width: int = 1, help: str | None = None) -> None:
         pos = at if at is not None else self.position()
-        raise LexError(self.filename, pos.line, pos.column, reason)
+        part = self.source[pos.offset:pos.offset + width]
+        end = Position(pos.offset + len(part), pos.line + part.count("\n"),
+                       len(part.rsplit("\n", 1)[-1]) + 1 if "\n" in part else pos.column + len(part))
+        raise LexError(self.filename, pos.line, pos.column, reason, Span(pos, end), help)
 
     def emit(self, kind: TokenKind, start: Position, value: str | None = None) -> None:
         self.tokens.append(Token(
@@ -158,13 +162,14 @@ class Lexer:
         while True:
             c = self.current()
             if c == "":
-                self.error("字符串缺少结束双引号", start)
+                self.error("字符串缺少结束双引号", start, help="在字符串末尾补上结束双引号。")
             if c == '"':
                 self.advance()
                 self.emit(TokenKind.STRING_LITERAL, start, "".join(decoded))
                 return
             if c in ("\n", "\r"):
-                self.error("字符串不能直接跨行；请使用 \\n 转义")
+                self.error("字符串缺少结束双引号；字符串不能直接跨行", start,
+                           help="在行末前补上结束双引号。若要在值中表示换行，请使用 \\n。")
             if c == "\\":
                 slash = self.position()
                 self.advance()
@@ -172,7 +177,7 @@ class Lexer:
                 if next_char == "" or next_char in ("\r", "\n"):
                     self.error("字符串中的转义序列未完成", slash)
                 if next_char not in ESCAPES:
-                    self.error(f"不支持的字符串转义：\\{next_char}", slash)
+                    self.error(f"不支持的字符串转义：\\{next_char}", slash, width=2)
                 decoded.append(ESCAPES[next_char])
                 self.advance()
             else:
@@ -247,12 +252,12 @@ def tokenize_file(path: str | Path) -> list[Token]:
     try:
         source = data.decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:
-        prefix = data[:exc.start].decode("utf-8", errors="replace")
-        prefix = prefix.removeprefix("\ufeff")
-        normalized = prefix.replace("\r\n", "\n")
+        prefix = data[:exc.start].decode("utf-8")
+        normalized = prefix.removeprefix("\ufeff").replace("\r\n", "\n")
         line = normalized.count("\n") + 1
         col = len(normalized.rsplit("\n", 1)[-1]) + 1
-        raise LexError(str(p), line, col, "源文件不是合法的 UTF-8 编码") from None
+        point = Position(len(prefix), line, col)
+        raise LexError(str(p), line, col, "源文件不是合法的 UTF-8 编码", Span(point, point)) from None
     return tokenize(source, str(p))
 
 

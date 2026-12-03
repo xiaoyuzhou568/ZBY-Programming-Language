@@ -1,0 +1,1000 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.3"
+  },
+  "summary": {
+    "pairs": 24,
+    "v02_exact": 14,
+    "v03_exact": 24,
+    "stdout_preserved": 24,
+    "json_valid": 24,
+    "key_fields_complete": 24
+  },
+  "records": [
+    {
+      "case_id": "A01",
+      "kind": "LexError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 7,
+          "offset": 23
+        },
+        "end": {
+          "line": 2,
+          "column": 8,
+          "offset": 24
+        }
+      },
+      "v02_visible_range": [
+        2,
+        20,
+        2,
+        21
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 23,
+          "line": 2,
+          "column": 7
+        },
+        "end": {
+          "offset": 24,
+          "line": 2,
+          "column": 8
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "A02",
+      "kind": "SyntaxError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 9,
+          "offset": 25
+        },
+        "end": {
+          "line": 2,
+          "column": 9,
+          "offset": 25
+        }
+      },
+      "v02_visible_range": [
+        3,
+        1,
+        3,
+        2
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 25,
+          "line": 2,
+          "column": 9
+        },
+        "end": {
+          "offset": 25,
+          "line": 2,
+          "column": 9
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "A03",
+      "kind": "SyntaxError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 11,
+          "offset": 27
+        },
+        "end": {
+          "line": 2,
+          "column": 11,
+          "offset": 27
+        }
+      },
+      "v02_visible_range": [
+        2,
+        11,
+        2,
+        12
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 27,
+          "line": 2,
+          "column": 11
+        },
+        "end": {
+          "offset": 27,
+          "line": 2,
+          "column": 11
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "A04",
+      "kind": "LexError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 1,
+          "offset": 17
+        },
+        "end": {
+          "line": 2,
+          "column": 2,
+          "offset": 18
+        }
+      },
+      "v02_visible_range": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 17,
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "offset": 18,
+          "line": 2,
+          "column": 2
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "B05",
+      "kind": "NameError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 7,
+          "offset": 43
+        },
+        "end": {
+          "line": 3,
+          "column": 11,
+          "offset": 47
+        }
+      },
+      "v02_visible_range": [
+        3,
+        7,
+        3,
+        11
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 43,
+          "line": 3,
+          "column": 7
+        },
+        "end": {
+          "offset": 47,
+          "line": 3,
+          "column": 11
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "B06",
+      "kind": "NameError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 56
+        },
+        "end": {
+          "line": 3,
+          "column": 10,
+          "offset": 65
+        }
+      },
+      "v02_visible_range": [
+        3,
+        1,
+        3,
+        12
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 56,
+          "line": 3,
+          "column": 1
+        },
+        "end": {
+          "offset": 65,
+          "line": 3,
+          "column": 10
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "B07",
+      "kind": "NameError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 4,
+          "column": 12,
+          "offset": 106
+        },
+        "end": {
+          "line": 4,
+          "column": 16,
+          "offset": 110
+        }
+      },
+      "v02_visible_range": [
+        4,
+        7,
+        4,
+        16
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 106,
+          "line": 4,
+          "column": 12
+        },
+        "end": {
+          "offset": 110,
+          "line": 4,
+          "column": 16
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "B08",
+      "kind": "NameError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 11,
+          "offset": 53
+        },
+        "end": {
+          "line": 3,
+          "column": 16,
+          "offset": 58
+        }
+      },
+      "v02_visible_range": [
+        3,
+        11,
+        3,
+        16
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 53,
+          "line": 3,
+          "column": 11
+        },
+        "end": {
+          "offset": 58,
+          "line": 3,
+          "column": 16
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "C09",
+      "kind": "TypeError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 7,
+          "offset": 23
+        },
+        "end": {
+          "line": 2,
+          "column": 14,
+          "offset": 30
+        }
+      },
+      "v02_visible_range": [
+        2,
+        7,
+        2,
+        14
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 23,
+          "line": 2,
+          "column": 7
+        },
+        "end": {
+          "offset": 30,
+          "line": 2,
+          "column": 14
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "C10",
+      "kind": "TypeError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 7,
+          "offset": 23
+        },
+        "end": {
+          "line": 2,
+          "column": 10,
+          "offset": 26
+        }
+      },
+      "v02_visible_range": [
+        2,
+        7,
+        2,
+        16
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 23,
+          "line": 2,
+          "column": 7
+        },
+        "end": {
+          "offset": 26,
+          "line": 2,
+          "column": 10
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "C11",
+      "kind": "TypeError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 5,
+          "offset": 21
+        },
+        "end": {
+          "line": 2,
+          "column": 6,
+          "offset": 22
+        }
+      },
+      "v02_visible_range": [
+        2,
+        5,
+        2,
+        6
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 21,
+          "line": 2,
+          "column": 5
+        },
+        "end": {
+          "offset": 22,
+          "line": 2,
+          "column": 6
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "C12",
+      "kind": "TypeError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 14,
+          "offset": 56
+        },
+        "end": {
+          "line": 3,
+          "column": 17,
+          "offset": 59
+        }
+      },
+      "v02_visible_range": [
+        3,
+        14,
+        3,
+        17
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 56,
+          "line": 3,
+          "column": 14
+        },
+        "end": {
+          "offset": 59,
+          "line": 3,
+          "column": 17
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "C13",
+      "kind": "TypeError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 43
+        },
+        "end": {
+          "line": 3,
+          "column": 5,
+          "offset": 47
+        }
+      },
+      "v02_visible_range": [
+        3,
+        1,
+        3,
+        8
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 43,
+          "line": 3,
+          "column": 1
+        },
+        "end": {
+          "offset": 47,
+          "line": 3,
+          "column": 5
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "D14",
+      "kind": "ArgumentError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 7,
+          "offset": 71
+        },
+        "end": {
+          "line": 3,
+          "column": 13,
+          "offset": 77
+        }
+      },
+      "v02_visible_range": [
+        3,
+        7,
+        3,
+        13
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 71,
+          "line": 3,
+          "column": 7
+        },
+        "end": {
+          "offset": 77,
+          "line": 3,
+          "column": 13
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "D15",
+      "kind": "ArgumentError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 7,
+          "offset": 71
+        },
+        "end": {
+          "line": 3,
+          "column": 19,
+          "offset": 83
+        }
+      },
+      "v02_visible_range": [
+        3,
+        7,
+        3,
+        19
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 71,
+          "line": 3,
+          "column": 7
+        },
+        "end": {
+          "offset": 83,
+          "line": 3,
+          "column": 19
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "D16",
+      "kind": "TypeError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 37
+        },
+        "end": {
+          "line": 3,
+          "column": 6,
+          "offset": 42
+        }
+      },
+      "v02_visible_range": [
+        3,
+        1,
+        3,
+        8
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 37,
+          "line": 3,
+          "column": 1
+        },
+        "end": {
+          "offset": 42,
+          "line": 3,
+          "column": 6
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "E17",
+      "kind": "IndexError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 14,
+          "offset": 60
+        },
+        "end": {
+          "line": 3,
+          "column": 15,
+          "offset": 61
+        }
+      },
+      "v02_visible_range": [
+        3,
+        7,
+        3,
+        16
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 60,
+          "line": 3,
+          "column": 14
+        },
+        "end": {
+          "offset": 61,
+          "line": 3,
+          "column": 15
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "E18",
+      "kind": "IndexError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 8,
+          "offset": 54
+        },
+        "end": {
+          "line": 3,
+          "column": 9,
+          "offset": 55
+        }
+      },
+      "v02_visible_range": [
+        3,
+        1,
+        3,
+        10
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 54,
+          "line": 3,
+          "column": 8
+        },
+        "end": {
+          "offset": 55,
+          "line": 3,
+          "column": 9
+        }
+      },
+      "v02_exact": false,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "E19",
+      "kind": "ValueError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 1,
+          "offset": 41
+        },
+        "end": {
+          "line": 3,
+          "column": 12,
+          "offset": 52
+        }
+      },
+      "v02_visible_range": [
+        3,
+        1,
+        3,
+        12
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 41,
+          "line": 3,
+          "column": 1
+        },
+        "end": {
+          "offset": 52,
+          "line": 3,
+          "column": 12
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "E20",
+      "kind": "ValueError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 3,
+          "column": 21,
+          "offset": 82
+        },
+        "end": {
+          "line": 3,
+          "column": 44,
+          "offset": 105
+        }
+      },
+      "v02_visible_range": [
+        3,
+        21,
+        3,
+        44
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 82,
+          "line": 3,
+          "column": 21
+        },
+        "end": {
+          "offset": 105,
+          "line": 3,
+          "column": 44
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "F21",
+      "kind": "ValueError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 1,
+          "offset": 17
+        },
+        "end": {
+          "line": 2,
+          "column": 14,
+          "offset": 30
+        }
+      },
+      "v02_visible_range": [
+        2,
+        1,
+        2,
+        14
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 17,
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "offset": 30,
+          "line": 2,
+          "column": 14
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "F22",
+      "kind": "ValueError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 1,
+          "offset": 17
+        },
+        "end": {
+          "line": 2,
+          "column": 18,
+          "offset": 34
+        }
+      },
+      "v02_visible_range": [
+        2,
+        1,
+        2,
+        18
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 17,
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "offset": 34,
+          "line": 2,
+          "column": 18
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "F23",
+      "kind": "ZeroDivisionError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 7,
+          "offset": 23
+        },
+        "end": {
+          "line": 2,
+          "column": 12,
+          "offset": 28
+        }
+      },
+      "v02_visible_range": [
+        2,
+        7,
+        2,
+        12
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 23,
+          "line": 2,
+          "column": 7
+        },
+        "end": {
+          "offset": 28,
+          "line": 2,
+          "column": 12
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    },
+    {
+      "case_id": "F24",
+      "kind": "InputError",
+      "expected": {
+        "file": "program.zby",
+        "start": {
+          "line": 2,
+          "column": 1,
+          "offset": 17
+        },
+        "end": {
+          "line": 2,
+          "column": 8,
+          "offset": 24
+        }
+      },
+      "v02_visible_range": [
+        2,
+        1,
+        2,
+        8
+      ],
+      "v03_range": {
+        "file": "program.zby",
+        "start": {
+          "offset": 17,
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "offset": 24,
+          "line": 2,
+          "column": 8
+        }
+      },
+      "v02_exact": true,
+      "v03_exact": true,
+      "stdout_preserved": true,
+      "json_valid": true,
+      "key_fields_complete": true
+    }
+  ]
+}

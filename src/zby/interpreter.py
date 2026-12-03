@@ -14,9 +14,10 @@ import sys
 from typing import BinaryIO, NoReturn, TextIO
 
 from . import ast_nodes as A
-from .cli import CliArgumentParser, configure_output, stdout_error
+from .cli import CliArgumentParser, configure_output, discard_stdout, stdout_error
 from .errors import LexError
-from .diagnostics import escape_control_characters, render_diagnostic, source_for_diagnostic
+from .diagnostics import (CallFrame, Diagnostic, RelatedLocation,
+                          render_diagnostic, render_json, source_for_diagnostic)
 from .lexer import BUILTIN_NAMES
 from .parser import parse, parse_file
 from .parser_errors import ZbyParseResourceError, ZbySyntaxError
@@ -29,17 +30,10 @@ FLOAT_PATTERN = re.compile(
     re.ASCII,
 )
 BINARY_OPERAND_TYPES = {
-    "+": "int 或 float 或 string",
-    "-": "int 或 float",
-    "*": "int 或 float",
-    "/": "int 或 float",
-    "%": "int",
-    "<": "int 或 float",
-    "<=": "int 或 float",
-    ">": "int 或 float",
-    ">=": "int 或 float",
-    "==": "int 或 float 或 string 或 bool",
-    "!=": "int 或 float 或 string 或 bool",
+    "+": ("int", "float", "string"),
+    "%": ("int",),
+    **dict.fromkeys(("-", "*", "/", "<", "<=", ">", ">="), ("int", "float")),
+    **dict.fromkeys(("==", "!="), ("int", "float", "string", "bool")),
 }
 
 
@@ -55,6 +49,10 @@ class ZbyRuntimeError(Exception):
     end_column: int | None = None
     expected_type: str | None = None
     actual_type: str | None = None
+    span: Span | None = None
+    help: str | None = None
+    related: tuple[RelatedLocation, ...] = ()
+    frames: tuple[CallFrame, ...] = ()
 
     def __str__(self) -> str:
         s = f"{self.filename}:{self.line}:{self.column}: {self.category}: {self.detail}"
@@ -218,37 +216,38 @@ class Interpreter:
         self.functions: dict[str, A.FunctionDecl] = {}
         self.structs: dict[str, dict[str, str]] = {}
         self.return_types: list[str] = []
-        self.call_stack: list[str] = []
+        self.call_stack: list[CallFrame] = []
         self.max_call_depth = max_call_depth
 
     def fail(self, category: str, message: str, node: object, *,
-             expected_type: str | None = None, actual_type: str | None = None) -> None:
-        p = node.span.start  # type: ignore[attr-defined]
-        span = node.span  # type: ignore[attr-defined]
+             expected_type: str | None = None, actual_type: str | None = None,
+             help: str | None = None, related: tuple[RelatedLocation, ...] = ()) -> NoReturn:
+        span = node if isinstance(node, Span) else node.span  # type: ignore[attr-defined]
+        p = span.start
+        frames = tuple(self.call_stack)
         raise ZbyRuntimeError(
             self.filename, p.line, p.column, category, message,
-            tuple(self.call_stack), span.end.line, span.end.column,
-            expected_type=expected_type, actual_type=actual_type,
+            tuple(frame.label() for frame in frames), span.end.line, span.end.column,
+            expected_type=expected_type, actual_type=actual_type, span=span, help=help,
+            related=related, frames=frames,
         )
 
     def unsupported(self, feature: str, node: object) -> None:
-        p = node.span.start  # type: ignore[attr-defined]
+        span = node.span  # type: ignore[attr-defined]
+        p = span.start
+        frames = tuple(self.call_stack)
         raise PrototypeLimitError(
             self.filename, p.line, p.column, "PrototypeLimitError",
             f"当前执行原型尚未实现{feature}；并非 ZBY 语言禁止该功能",
-            tuple(self.call_stack),
+            tuple(frame.label() for frame in frames), span=span, frames=frames,
         )
 
-    def exact_type(self, value: object, expected: str, node: object) -> None:
+    def exact_type(self, value: object, expected: str, node: object, *,
+                   related: tuple[RelatedLocation, ...] = ()) -> None:
         actual = value_type(value)
         if actual != expected:
-            span = node.span  # type: ignore[attr-defined]
-            raise ZbyRuntimeError(
-                self.filename, span.start.line, span.start.column, "TypeError",
-                f"期望 {expected}，实际 {actual}；不允许隐式转换",
-                tuple(self.call_stack), span.end.line, span.end.column,
-                expected_type=expected, actual_type=actual,
-            )
+            self.fail("TypeError", f"期望 {expected}，实际 {actual}；不允许隐式转换", node,
+                      expected_type=expected, actual_type=actual, related=related)
 
     def check_type_ref(self, typ: A.TypeRef, allow_void: bool = False) -> str:
         primitive = {"int", "float", "string", "bool"}
@@ -261,7 +260,7 @@ class Interpreter:
                 )
             return "void"
         if typ.name not in primitive and typ.name not in self.structs:
-            self.fail("NameError", f"未知或尚未注册的类型 {typ.name!r}", typ)
+            self.fail("NameError", f"未知或尚未注册的类型 {typ.name!r}", typ.name_span or typ.span)
         return typ.name + ("[]" if typ.array else "")
 
     def declare(self, name: str, type_name: str, value: object, node: object, *, value_node: object | None = None) -> None:
@@ -317,7 +316,7 @@ class Interpreter:
             actual = value_type(v)
             if actual not in ("int", "float"):
                 self.fail(
-                    "TypeError", "一元负号只接受 int 或 float", expr,
+                    "TypeError", "一元负号只接受 int 或 float", expr.value,
                     expected_type="int 或 float", actual_type=actual,
                 )
             return -v
@@ -347,7 +346,7 @@ class Interpreter:
             return ZbyArray(element_type, elements)
         if isinstance(expr, A.StructExpr):
             if expr.type_name not in self.structs:
-                self.fail("NameError", f"结构体类型 {expr.type_name!r} 尚未注册", expr)
+                self.fail("NameError", f"结构体类型 {expr.type_name!r} 尚未注册", expr.name_span or expr.span)
             spec = self.structs[expr.type_name]
             names = [field.name for field in expr.fields]
             if len(names) != len(set(names)):
@@ -371,15 +370,17 @@ class Interpreter:
                 self.fail("IndexError", "下标不能为负数", expr.index)
             if type(target) is str:
                 if index >= len(target):
-                    self.fail("IndexError", "字符串下标越界", expr)
+                    self.fail("IndexError", "字符串下标越界", expr.index,
+                              related=(RelatedLocation("被访问的字符串", expr.target.span),))
                 return target[index]
             if isinstance(target, ZbyArray):
                 if index >= len(target.elements):
-                    self.fail("IndexError", "数组下标越界", expr)
+                    self.fail("IndexError", "数组下标越界", expr.index,
+                              related=(RelatedLocation("被访问的数组", expr.target.span),))
                 return target.elements[index]
             actual = value_type(target)
             self.fail(
-                "TypeError", f"类型 {actual} 不支持下标读取", expr,
+                "TypeError", f"类型 {actual} 不支持下标读取", expr.target,
                 expected_type="string 或数组", actual_type=actual,
             )
         if isinstance(expr, A.FieldExpr):
@@ -387,13 +388,34 @@ class Interpreter:
             if not isinstance(target, ZbyStruct):
                 actual = value_type(target)
                 self.fail(
-                    "TypeError", f"类型 {actual} 不支持字段访问", expr,
+                    "TypeError", f"类型 {actual} 不支持字段访问", expr.target,
                     expected_type="结构体", actual_type=actual,
                 )
             if expr.field not in target.fields:
-                self.fail("NameError", f"结构体 {target.type_name} 不存在字段 {expr.field!r}", expr)
+                self.fail("NameError", f"结构体 {target.type_name} 不存在字段 {expr.field!r}",
+                          expr.field_span or expr.span,
+                          related=(RelatedLocation("被访问的结构体", expr.target.span),))
             return target.fields[expr.field]
         self.unsupported("未知表达式类型", expr)
+
+    def binary_type_error(self, expr: A.BinaryExpr, message: str, left: str, right: str) -> NoReturn:
+        allowed = BINARY_OPERAND_TYPES.get(expr.operator)
+        expected = " 或 ".join(allowed) if allowed else None
+        location: A.Expr = expr
+        if allowed:
+            if left not in allowed:
+                location = expr.left
+            elif right not in allowed:
+                location = expr.right
+        related = tuple(
+            RelatedLocation(f"{side}操作数的类型：{type_name}", operand.span)
+            for side, operand, type_name in (("左", expr.left, left), ("右", expr.right, right))
+            if operand is not location
+        )
+        if left != right and expected:
+            expected = f"同类型的 {expected}"
+        self.fail("TypeError", message, location, expected_type=expected,
+                  actual_type=left if left == right else f"{left} 与 {right}", related=related)
 
     def eval_binary(self, expr: A.BinaryExpr) -> object:
         op = expr.operator
@@ -409,45 +431,29 @@ class Interpreter:
             return right
         right = self.evaluate(expr.right)
         lt, rt = value_type(left), value_type(right)
-        expected = BINARY_OPERAND_TYPES.get(op)
         if lt != rt:
-            self.fail(
-                "TypeError", f"{op} 不支持 {lt} 与 {rt} 混合运算", expr,
-                expected_type=f"同类型的 {expected}" if expected else None,
-                actual_type=f"{lt} 与 {rt}",
-            )
+            self.binary_type_error(expr, f"{op} 不支持 {lt} 与 {rt} 混合运算", lt, rt)
         if op in {"==", "!="}:
             if lt not in {"int", "float", "string", "bool"}:
-                self.fail(
-                    "TypeError", f"{lt} 类型不能直接比较相等", expr,
-                    expected_type=expected, actual_type=lt,
-                )
+                self.binary_type_error(expr, f"{lt} 类型不能直接比较相等", lt, rt)
             equal = left == right
             return equal if op == "==" else not equal
         if op in {"<", "<=", ">", ">="}:
             if lt not in {"int", "float"}:
-                self.fail(
-                    "TypeError", "大小比较仅支持同类型数值", expr,
-                    expected_type=expected, actual_type=lt,
-                )
+                self.binary_type_error(expr, "大小比较仅支持同类型数值", lt, rt)
             return {"<":lambda: left < right, "<=":lambda: left <= right,
                     ">":lambda: left > right, ">=":lambda: left >= right}[op]()
         if op == "+" and lt == "string":
             return left + right
         if lt not in {"int", "float"}:
-            self.fail(
-                "TypeError", f"运算符 {op} 不支持 {lt}", expr,
-                expected_type=expected, actual_type=lt,
-            )
+            self.binary_type_error(expr, f"运算符 {op} 不支持 {lt}", lt, rt)
         if op == "%" and lt != "int":
-            self.fail(
-                "TypeError", "取余运算只支持 int", expr,
-                expected_type=expected, actual_type=lt,
-            )
+            self.binary_type_error(expr, "取余运算只支持 int", lt, rt)
         if op not in {"+", "-", "*", "/", "%"}:
             self.fail("TypeError", f"不支持运算符 {op}", expr)
         if op in {"/", "%"} and right == 0:
-            self.fail("ZeroDivisionError", "除数不能为零", expr)
+            self.fail("ZeroDivisionError", "除数不能为零", expr,
+                      related=(RelatedLocation("除数求值为零", expr.right.span),))
         try:
             value = (
                 left + right if op == "+" else
@@ -478,21 +484,38 @@ class Interpreter:
         owner = self.scope.find(name)
         if owner is not None:
             self.fail(
-                "TypeError", f"变量 {name!r} 不是可调用函数", expr,
+                "TypeError", f"变量 {name!r} 不是可调用函数", expr.callee,
                 expected_type="函数", actual_type=value_type(owner.values[name].value),
             )
-        self.fail("NameError", f"函数 {name!r} 在调用时尚未注册", expr)
+        self.fail("NameError", f"函数 {name!r} 在调用时尚未注册", expr.callee)
 
-    def checked_args(self, expr: A.CallExpr, expected: list[str] | None) -> list[object]:
+    def checked_args(self, expr: A.CallExpr, expected: list[str] | None, *,
+                     parameters: tuple[A.Parameter, ...] = ()) -> list[object]:
         # DD-065: arity before *any* side effect; type-check each argument before
         # evaluation of the next argument, for both user and built-in functions.
         if expected is not None and len(expr.arguments) != len(expected):
-            self.fail("ArgumentError", f"期望 {len(expected)} 个参数，实际 {len(expr.arguments)} 个", expr)
+            missing = parameters[len(expr.arguments):]
+            extra = expr.arguments[len(expected):]
+            related = tuple(RelatedLocation(f"尚未提供形参 {param.name!r} 的实参", param.span)
+                            for param in missing)
+            related += tuple(RelatedLocation("多余的实参", arg.span) for arg in extra)
+            help = None
+            if missing:
+                names = "、".join(param.name for param in missing)
+                help = f"补齐形参 {names} 对应的实参。"
+            elif extra:
+                help = "移除多余的实参。"
+            self.fail("ArgumentError", f"期望 {len(expected)} 个参数，实际 {len(expr.arguments)} 个",
+                      expr, help=help, related=related)
         out: list[object] = []
         for i, arg in enumerate(expr.arguments):
             value = self.evaluate(arg, expected[i] if expected is not None else None)
-            if expected is not None:
-                self.exact_type(value, expected[i], arg)
+            if expected is not None and value_type(value) != expected[i]:
+                related = (RelatedLocation("实参所在的调用", expr.span),)
+                if parameters:
+                    param = parameters[i]
+                    related += (RelatedLocation(f"对应形参 {param.name!r} 的声明", param.span),)
+                self.exact_type(value, expected[i], arg, related=related)
             out.append(value)
         return out
 
@@ -566,7 +589,8 @@ class Interpreter:
                     expected_type="数组", actual_type=value_type(arr),
                 )
             if not arr.elements:
-                self.fail("ValueError", "不能从空数组中 pop 元素", expr)
+                self.fail("ValueError", "不能从空数组中 pop 元素", expr,
+                          related=(RelatedLocation("此实参求值为空数组", expr.arguments[0].span),))
             return arr.elements.pop()
         if name == "clone":
             if len(expr.arguments) != 1:
@@ -654,14 +678,16 @@ class Interpreter:
 
     def call_function(self, func: A.FunctionDecl, call: A.CallExpr) -> object:
         specs = [self.check_type_ref(p.type_ref) for p in func.parameters]
-        args = self.checked_args(call, specs)
+        args = self.checked_args(call, specs, parameters=func.parameters)
         if len(self.call_stack) >= self.max_call_depth:
             self.fail("ResourceError", "函数调用深度超过当前原型上限", call)
         return_type = self.check_type_ref(func.return_type, allow_void=True)
         caller = self.scope
-        self.scope = Scope(self.global_scope)
-        self.call_stack.append(f"{func.name}() @ {call.span.start.line}:{call.span.start.column}")
+        frame = CallFrame(func.name, call.span)
+        scope = Scope(self.global_scope)
+        self.call_stack.append(frame)
         self.return_types.append(return_type)
+        self.scope = scope
         try:
             for p, v, spec in zip(func.parameters, args, specs):
                 self.declare(p.name, spec, v, p)
@@ -704,26 +730,30 @@ class Interpreter:
             self.exact_type(index, "int", expr.index)
             if type(target) is str:
                 self.fail(
-                    "TypeError", "字符串不可变，不能对字符位置赋值", expr,
+                    "TypeError", "字符串不可变，不能对字符位置赋值", expr.target,
                     expected_type="数组", actual_type="string",
+                    related=(RelatedLocation("尝试写入的下标", expr.index.span),),
                 )
             if not isinstance(target, ZbyArray):
                 self.fail(
-                    "TypeError", "下标赋值目标必须是数组", expr,
+                    "TypeError", "下标赋值目标必须是数组", expr.target,
                     expected_type="数组", actual_type=value_type(target),
                 )
             if index < 0 or index >= len(target.elements):
-                self.fail("IndexError", "数组赋值下标越界", expr)
+                self.fail("IndexError", "数组赋值下标越界", expr.index,
+                          related=(RelatedLocation("被写入的数组", expr.target.span),))
             return TargetLocation(target, index, target.element_type, "array")
         if isinstance(expr, A.FieldExpr):
             target = self.evaluate(expr.target)
             if not isinstance(target, ZbyStruct):
                 self.fail(
-                    "TypeError", "字段赋值目标必须是结构体", expr,
+                    "TypeError", "字段赋值目标必须是结构体", expr.target,
                     expected_type="结构体", actual_type=value_type(target),
                 )
             if expr.field not in target.fields:
-                self.fail("NameError", f"结构体 {target.type_name} 不存在字段 {expr.field!r}", expr)
+                self.fail("NameError", f"结构体 {target.type_name} 不存在字段 {expr.field!r}",
+                          expr.field_span or expr.span,
+                          related=(RelatedLocation("被写入的结构体", expr.target.span),))
             return TargetLocation(target, expr.field, self.structs[target.type_name][expr.field], "struct")
         self.unsupported("未知赋值目标", expr)
 
@@ -735,7 +765,9 @@ class Interpreter:
             assert isinstance(location.owner, ZbyArray)
             assert isinstance(location.key, int)
             if location.key >= len(location.owner.elements):
-                self.fail("IndexError", "右侧求值后数组下标已失效", node)
+                assert isinstance(node.target, A.IndexExpr)
+                self.fail("IndexError", "右侧求值后数组下标已失效", node,
+                          related=(RelatedLocation("已失效的下标", node.target.index.span),))
             location.owner.elements[location.key] = value
         elif location.kind == "struct":
             assert isinstance(location.owner, ZbyStruct)
@@ -838,39 +870,76 @@ class _CliArgumentParser(CliArgumentParser):
         # argparse uses 2 for usage errors; ZBY uses 1 (DD-069).
         super().exit(1 if status == 2 else status, message)
 
+    def error(self, message: str) -> NoReturn:
+        if self.diagnostic_format == "json":
+            print(render_json(Diagnostic("ArgumentError", message)), file=sys.stderr)
+            self.exit(1)
+        super().error(message)
+
+
+def requested_diagnostic_format(argv: list[str]) -> str:
+    """Find the explicit format before argparse can report a usage error."""
+    mode = "text"
+    for index, arg in enumerate(argv):
+        if arg == "--":
+            break
+        if arg == "--diagnostic-format":
+            value = argv[index + 1] if index + 1 < len(argv) else ""
+        elif arg.startswith("--diagnostic-format="):
+            value = arg.partition("=")[2]
+        else:
+            continue
+        if value in {"text", "json"}:
+            mode = value
+    return mode
+
 
 def main(argv: list[str] | None = None) -> int:
     configure_output()
-    parser = _CliArgumentParser(description="ZBY V0.2 解释器（开发版本）")
+    argv = sys.argv[1:] if argv is None else argv
+    parser = _CliArgumentParser(description="ZBY V0.3 解释器（开发版本）")
+    parser.diagnostic_format = requested_diagnostic_format(argv)
     parser.add_argument("source", type=Path, help="待执行 .zby 源文件")
     parser.add_argument("--max-call-depth", type=int, default=128,
                         help="原型函数调用深度上限，默认128（非正式规范默认值）")
+    parser.add_argument("--diagnostic-format", choices=("text", "json"), default="text",
+                        help="诊断格式（默认 text）")
     args = parser.parse_args(argv)
+    diagnostic_format = args.diagnostic_format
     if args.max_call_depth < 1:
-        print("命令行参数错误：--max-call-depth 必须是正整数", file=sys.stderr)
+        message = "--max-call-depth 必须是正整数"
+        print(render_json(Diagnostic("ArgumentError", message)) if diagnostic_format == "json"
+              else f"命令行参数错误：{message}", file=sys.stderr)
         return 1
-    status = 0
+    diagnostic = None
     try:
         try:
             program = parse_file(args.source)
         except OSError as exc:
-            diagnostic = f"{args.source}: InputError: {exc.strerror or exc}"
-            print(escape_control_characters(diagnostic), file=sys.stderr)
+            diagnostic = Diagnostic("InputError", str(exc.strerror or exc), str(args.source))
+            print(render_json(diagnostic) if diagnostic_format == "json"
+                  else render_diagnostic(diagnostic, None), file=sys.stderr)
             return 1
         # Reading bytes through LF avoids decoding later lines prefetched by TextIOWrapper.
         vm = Interpreter(filename=str(args.source), stdin=getattr(sys.stdin, "buffer", sys.stdin),
                          max_call_depth=args.max_call_depth)
         vm.run(program)
     except (LexError, ZbySyntaxError, ZbyParseResourceError, ZbyRuntimeError) as exc:
-        print(render_diagnostic(exc, source_for_diagnostic(args.source)), file=sys.stderr)
-        status = 1
+        diagnostic = Diagnostic.from_error(exc)
     except OSError:
-        return stdout_error(args.source)
+        return stdout_error(args.source, diagnostic_format)
     try:
         sys.stdout.flush()
     except OSError:
-        return stdout_error(args.source)
-    return status
+        if diagnostic is None:
+            return stdout_error(args.source, diagnostic_format)
+        discard_stdout()
+    if diagnostic is not None:
+        rendered = (render_json(diagnostic) if diagnostic_format == "json"
+                    else render_diagnostic(diagnostic, source_for_diagnostic(args.source)))
+        print(rendered, file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

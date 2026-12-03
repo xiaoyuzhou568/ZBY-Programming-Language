@@ -15,6 +15,7 @@ class TypeRef:
     name: str
     array: bool
     span: Span
+    name_span: Span | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +95,7 @@ class FieldExpr:
     target: Expr
     field: str
     span: Span
+    field_span: Span | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +109,7 @@ class StructExpr:
     type_name: str
     fields: tuple[NamedTypeInit, ...]
     span: Span
+    name_span: Span | None = None
 
 
 Expr: TypeAlias = (

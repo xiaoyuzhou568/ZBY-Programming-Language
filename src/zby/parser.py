@@ -9,10 +9,11 @@ from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 import sys
+from typing import NoReturn
 
 from . import ast_nodes as A
 from .cli import CliArgumentParser, configure_output, stdout_error
-from .diagnostics import escape_control_characters
+from .diagnostics import RelatedLocation, escape_control_characters
 from .errors import LexError
 from .lexer import tokenize, tokenize_file
 from .parser_errors import ZbyParseResourceError, ZbySyntaxError
@@ -61,13 +62,31 @@ class Parser:
     def accept(self, lexeme: str) -> Token | None:
         return self.advance() if self.at(lexeme) else None
 
-    def error(self, reason: str, tok: Token | None = None) -> None:
+    def error(self, reason: str, tok: Token | None = None, *,
+              span: Span | None = None, help: str | None = None,
+              related: tuple[RelatedLocation, ...] = ()) -> NoReturn:
         target = self.current() if tok is None else tok
-        raise ZbySyntaxError(self.filename, target.line, target.column, reason)
+        location = target.span if span is None else span
+        raise ZbySyntaxError(self.filename, location.start.line, location.start.column,
+                             reason, location, help, related)
 
-    def expect(self, lexeme: str) -> Token:
+    def missing_closer(self, lexeme: str, opening: Token, reason: str) -> NoReturn:
+        current = self.current()
+        point = self.tokens[self.i - 1].span.end if current.kind == TokenKind.EOF else current.span.start
+        self.error(reason, span=Span(point, point), help=f"在此插入 {lexeme!r}。",
+                   related=(RelatedLocation("对应的开始符号", opening.span),))
+
+    def expect(self, lexeme: str, *, opening: Token | None = None) -> Token:
         if not self.at(lexeme):
-            self.error(f"期望 {lexeme!r}，实际为 {self.describe(self.current())}")
+            current = self.current()
+            reason = f"期望 {lexeme!r}，实际为 {self.describe(current)}"
+            if opening is not None and (current.kind == TokenKind.EOF
+                                        or current.lexeme in {")", "]", "}", ";", "->", "{"}):
+                self.missing_closer(lexeme, opening, reason)
+            if lexeme == ";":
+                point = current.span.start
+                self.error(reason, span=Span(point, point), help="在此插入 ';'。")
+            self.error(reason)
         return self.advance()
 
     def expect_identifier(self) -> Token:
@@ -97,7 +116,7 @@ class Parser:
         except RecursionError:
             token = self.current()
             raise ZbyParseResourceError(
-                self.filename, token.line, token.column, "语法分析耗尽解释器递归资源",
+                self.filename, token.line, token.column, "语法分析耗尽解释器递归资源", token.span,
             ) from None
         return A.Program(tuple(items), self.span(first, self.current()))
 
@@ -105,7 +124,7 @@ class Parser:
         tok = self.current()
         if allow_void and self.at("void"):
             self.advance()
-            return A.TypeRef("void", False, tok.span)
+            return A.TypeRef("void", False, tok.span, tok.span)
         if tok.lexeme in BASE_TYPES and tok.kind == TokenKind.KEYWORD:
             self.advance()
         elif tok.kind == TokenKind.IDENTIFIER:
@@ -114,21 +133,21 @@ class Parser:
             self.error("期望有效类型名（int、float、string、bool 或结构体名称）")
         is_array = False
         end: Token = tok
-        if self.accept("["):
-            end = self.expect("]")
+        if opening := self.accept("["):
+            end = self.expect("]", opening=opening)
             is_array = True
             if self.at("["):
                 self.error("V1.0 只支持一维数组类型，不支持 T[][]")
-        return A.TypeRef(tok.lexeme, is_array, self.span(tok, end))
+        return A.TypeRef(tok.lexeme, is_array, self.span(tok, end), tok.span)
 
     def parse_struct(self) -> A.StructDecl:
         start = self.expect("struct")
         name = self.expect_identifier()
-        self.expect("{")
+        opening = self.expect("{")
         fields: list[A.StructFieldDecl] = []
         while not self.at("}"):
             if self.current().kind == TokenKind.EOF:
-                self.error("结构体定义缺少结束右花括号")
+                self.missing_closer("}", opening, "结构体定义缺少结束右花括号")
             field = self.expect_identifier()
             self.expect(":")
             typ = self.parse_type()
@@ -142,9 +161,9 @@ class Parser:
     def parse_function(self) -> A.FunctionDecl:
         start = self.expect("fn")
         name = self.expect_identifier()
-        self.expect("(")
+        opening = self.expect("(")
         parameters: list[A.Parameter] = []
-        if not self.at(")"):
+        if not self.at(")") and self.current().kind != TokenKind.EOF:
             while True:
                 param = self.expect_identifier()
                 self.expect(":")
@@ -156,7 +175,7 @@ class Parser:
                     self.error("参数列表默认不允许尾随逗号")
                 if self.at(")"):
                     break
-        self.expect(")")
+        self.expect(")", opening=opening)
         self.expect("->")
         result = self.parse_type(allow_void=True)
         saved_loop = self.loop_depth
@@ -174,7 +193,7 @@ class Parser:
         statements: list[A.Stmt] = []
         while not self.at("}"):
             if self.current().kind == TokenKind.EOF:
-                self.error("代码块缺少结束右花括号")
+                self.missing_closer("}", start, "代码块缺少结束右花括号")
             if self.at("fn") or self.at("struct"):
                 self.error("fn 和 struct 只能在源文件顶层声明")
             statements.append(self.parse_statement())
@@ -232,10 +251,10 @@ class Parser:
         while True:
             if self.accept("."):
                 member = self.expect_identifier()
-                target = A.FieldExpr(target, member.lexeme, self.span(target, member))
-            elif self.accept("["):
+                target = A.FieldExpr(target, member.lexeme, self.span(target, member), member.span)
+            elif opening := self.accept("["):
                 index = self.parse_expression()
-                close = self.expect("]")
+                close = self.expect("]", opening=opening)
                 target = A.IndexExpr(target, index, self.span(target, close))
             else:
                 break
@@ -246,17 +265,17 @@ class Parser:
     def parse_if(self) -> A.IfStatement:
         start = self.expect("if")
         branches: list[tuple[A.Expr, A.Block]] = []
-        self.expect("(")
+        opening = self.expect("(")
         condition = self.parse_expression()
-        self.expect(")")
+        self.expect(")", opening=opening)
         block = self.parse_block()
         branches.append((condition, block))
         while self.at("else") and self.peek().lexeme == "if":
             self.advance()
             self.advance()
-            self.expect("(")
+            opening = self.expect("(")
             condition = self.parse_expression()
-            self.expect(")")
+            self.expect(")", opening=opening)
             block = self.parse_block()
             branches.append((condition, block))
         else_block = self.parse_block() if self.accept("else") else None
@@ -272,21 +291,21 @@ class Parser:
 
     def parse_while(self) -> A.WhileStatement:
         start = self.expect("while")
-        self.expect("(")
+        opening = self.expect("(")
         condition = self.parse_expression()
-        self.expect(")")
+        self.expect(")", opening=opening)
         body = self.parse_loop_body()
         return A.WhileStatement(condition, body, self.span(start, body))
 
     def parse_for(self) -> A.ForStatement:
         start = self.expect("for")
-        self.expect("(")
+        opening = self.expect("(")
         init = self.parse_var_decl()
         self.expect(";")
         condition = self.parse_expression()
         self.expect(";")
         update = self.parse_assignment()
-        self.expect(")")
+        self.expect(")", opening=opening)
         body = self.parse_loop_body()
         return A.ForStatement(init, condition, update, body, self.span(start, body))
 
@@ -370,13 +389,13 @@ class Parser:
         else:
             left = self.parse_primary()
         while True:
-            if self.accept("["):
+            if opening := self.accept("["):
                 index = self.parse_expression()
-                end = self.expect("]")
+                end = self.expect("]", opening=opening)
                 left = A.IndexExpr(left, index, self.span(left, end))
             elif self.accept("."):
                 name = self.expect_identifier()
-                left = A.FieldExpr(left, name.lexeme, self.span(left, name))
+                left = A.FieldExpr(left, name.lexeme, self.span(left, name), name.span)
             else:
                 break
         if self.at("("):
@@ -384,15 +403,15 @@ class Parser:
         return left
 
     def parse_direct_call(self, name: Token) -> A.CallExpr:
-        self.expect("(")
+        opening = self.expect("(")
         args = self.parse_comma_expressions(")", "实参")
-        end = self.expect(")")
+        end = self.expect(")", opening=opening)
         callee = A.NameExpr(name.lexeme, name.span)
         return A.CallExpr(callee, tuple(args), self.span(name, end))
 
     def parse_comma_expressions(self, close: str, context: str) -> list[A.Expr]:
         values: list[A.Expr] = []
-        if self.at(close):
+        if self.at(close) or self.current().kind == TokenKind.EOF:
             return values
         while True:
             values.append(self.parse_expression())
@@ -426,19 +445,23 @@ class Parser:
         if self.at("["):
             start = self.advance()
             values = self.parse_comma_expressions("]", "数组元素")
-            end = self.expect("]")
+            end = self.expect("]", opening=start)
             return A.ArrayExpr(tuple(values), self.span(start, end))
         if self.at("("):
             start = self.advance()
             value = self.parse_expression()
-            end = self.expect(")")
+            end = self.expect(")", opening=start)
             return A.GroupExpr(value, self.span(start, end))
-        self.error(f"此处期望表达式，实际为 {self.describe(tok)}")
+        reason = f"此处期望表达式，实际为 {self.describe(tok)}"
+        if tok.kind == TokenKind.EOF or tok.lexeme in {")", "]", "}", ",", ";"}:
+            point = tok.span.start
+            self.error(reason, span=Span(point, point), help="在此补上表达式。")
+        self.error(reason)
 
     def parse_struct_literal(self, name: Token) -> A.StructExpr:
-        self.expect("{")
+        opening = self.expect("{")
         fields: list[A.NamedTypeInit] = []
-        if not self.at("}"):
+        if not self.at("}") and self.current().kind != TokenKind.EOF:
             while True:
                 field = self.expect_identifier()
                 self.expect(":")
@@ -450,8 +473,8 @@ class Parser:
                     if not self.options.allow_trailing_commas:
                         self.error("结构体初始化字段默认不允许尾随逗号")
                     break
-        end = self.expect("}")
-        return A.StructExpr(name.lexeme, tuple(fields), self.span(name, end))
+        end = self.expect("}", opening=opening)
+        return A.StructExpr(name.lexeme, tuple(fields), self.span(name, end), name.span)
 
 
 def parse(source: str, filename: str = "<source>",
@@ -487,7 +510,7 @@ def main(argv: list[str] | None = None) -> int:
         except RecursionError:
             start = ast.span.start
             error = ZbyParseResourceError(
-                args.source, start.line, start.column, "AST 输出耗尽解释器递归资源",
+                args.source, start.line, start.column, "AST 输出耗尽解释器递归资源", Span(start, start),
             )
             print(escape_control_characters(str(error)), file=sys.stderr)
             return 1
