@@ -208,11 +208,15 @@ class Interpreter:
         self.call_stack: list[str] = []
         self.max_call_depth = max_call_depth
 
-    def fail(self, category: str, message: str, node: object) -> None:
+    def fail(self, category: str, message: str, node: object, *,
+             expected_type: str | None = None, actual_type: str | None = None) -> None:
         p = node.span.start  # type: ignore[attr-defined]
         span = node.span  # type: ignore[attr-defined]
-        raise ZbyRuntimeError(self.filename, p.line, p.column, category, message,
-                              tuple(self.call_stack), span.end.line, span.end.column)
+        raise ZbyRuntimeError(
+            self.filename, p.line, p.column, category, message,
+            tuple(self.call_stack), span.end.line, span.end.column,
+            expected_type=expected_type, actual_type=actual_type,
+        )
 
     def unsupported(self, feature: str, node: object) -> None:
         p = node.span.start  # type: ignore[attr-defined]
@@ -349,7 +353,11 @@ class Interpreter:
                 if index >= len(target.elements):
                     self.fail("IndexError", "数组下标越界", expr)
                 return target.elements[index]
-            self.fail("TypeError", f"类型 {value_type(target)} 不支持下标读取", expr)
+            actual = value_type(target)
+            self.fail(
+                "TypeError", f"类型 {actual} 不支持下标读取", expr,
+                expected_type="string 或数组", actual_type=actual,
+            )
         if isinstance(expr, A.FieldExpr):
             target = self.evaluate(expr.target)
             if not isinstance(target, ZbyStruct):
@@ -460,7 +468,10 @@ class Interpreter:
                 value = self.checked_args(expr, ["string"])[0]
                 self.stdout.write(value)
                 self.stdout.flush()
-            line = self.stdin.readline()
+            try:
+                line = self.stdin.readline()
+            except UnicodeDecodeError:
+                self.fail("InputError", "标准输入不是有效的 UTF-8", expr)
             if line == "":
                 self.fail("InputError", "输入流已结束（EOF）", expr)
             return line[:-2] if line.endswith("\r\n") else line[:-1] if line.endswith("\n") else line
@@ -472,7 +483,10 @@ class Interpreter:
                 return len(value)
             if isinstance(value, ZbyArray):
                 return len(value.elements)
-            self.fail("TypeError", "len 仅接受 string 或数组", expr.arguments[0])
+            self.fail(
+                "TypeError", "len 仅接受 string 或数组", expr.arguments[0],
+                expected_type="string 或数组", actual_type=value_type(value),
+            )
         if name == "push":
             if len(expr.arguments) != 2:
                 self.fail("ArgumentError", "push 需要2个参数", expr)
@@ -750,7 +764,7 @@ def main(argv: list[str] | None = None) -> int:
                 pass
     if hasattr(sys.stdin, "reconfigure"):
         try:
-            sys.stdin.reconfigure(encoding="utf-8", newline=None)
+            sys.stdin.reconfigure(encoding="utf-8", newline="\n")
         except (OSError, ValueError):
             pass
     if args.max_call_depth < 1:

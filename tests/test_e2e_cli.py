@@ -71,6 +71,42 @@ class InterpreterBlackBoxTests(unittest.TestCase):
         self.assertEqual(result.stdout, "姓名: 你好, 阿明\n".encode("utf-8"))
         self.assertEqual(result.stderr, b"")
 
+    def test_input_preserves_line_content_across_newline_forms(self):
+        prefix = "姓名: 你好, ".encode("utf-8")
+        for input_bytes, expected_name in (
+            (b"a\rb\n", b"a\rb"),
+            (b"Ada\r\n", b"Ada"),
+            (b"Ada\r", b"Ada\r"),
+            (b"  Ada  \n", b"  Ada  "),
+        ):
+            with self.subTest(input_bytes=input_bytes):
+                result = self.run_cli("zby", "examples/input_demo.zby", input_bytes=input_bytes)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, prefix + expected_name + b"\n")
+                self.assertEqual(result.stderr, b"")
+
+    def test_invalid_utf8_stdin_preserves_input_prompt(self):
+        for input_bytes in (b"\xff\n", b"Ada\xff\n", b"\xe4"):
+            with self.subTest(input_bytes=input_bytes):
+                result = self.run_cli("zby", "examples/input_demo.zby", input_bytes=input_bytes)
+                stderr = result.stderr.decode("utf-8")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "姓名: ".encode("utf-8"))
+                self.assertIn("input_demo.zby:1:20: InputError: 标准输入不是有效的 UTF-8", stderr)
+                self.assertIn('1 | let name: string = input("姓名: ");', stderr)
+                self.assertNotIn("Traceback", stderr)
+                self.assertNotIn("UnicodeDecodeError", stderr)
+
+    def test_invalid_utf8_stdin_without_prompt_has_empty_stdout(self):
+        result = self.execute("let value: string = input();\nprint(value);", input_bytes=b"\xff\n")
+        stderr = result.stderr.decode("utf-8")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn("main.zby:1:21: InputError: 标准输入不是有效的 UTF-8", stderr)
+        self.assertIn("1 | let value: string = input();", stderr)
+        self.assertNotIn("Traceback", stderr)
+        self.assertNotIn("UnicodeDecodeError", stderr)
+
     def test_empty_input_eof_is_error(self):
         result = self.execute('print("before");\ninput();', input_bytes=b"")
         self.assertEqual(result.returncode, 1)
@@ -202,6 +238,28 @@ print("before");
                 self.assertEqual(result.stdout, b"before\n")
                 self.assertIn(error, result.stderr)
 
+    def test_len_and_index_type_errors_have_source_and_types(self):
+        for source, column in (("len(1);", 5), ("print(1[0]);", 7)):
+            with self.subTest(source=source):
+                result = self.execute(source)
+                stderr = result.stderr.decode("utf-8")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(f"main.zby:1:{column}: TypeError", stderr)
+                self.assertIn(f"1 | {source}", stderr)
+                self.assertIn("期望类型：string 或数组", stderr)
+                self.assertIn("实际类型：int", stderr)
+                self.assertNotIn("Traceback", stderr)
+
+    def test_len_and_index_accept_strings_and_arrays(self):
+        result = self.execute(
+            'let nums: int[] = [7, 8];\n'
+            'print(len("hello"), len(nums), "hello"[1], nums[0]);'
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"5 2 e 7\n")
+        self.assertEqual(result.stderr, b"")
+
     def test_type_mismatch_has_source_and_types(self):
         result = self.execute('let age: int = "twenty";')
         s = result.stderr.decode("utf-8")
@@ -325,6 +383,7 @@ f();"""
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, b"")
         self.assertIn(b"LexError", result.stderr)
+        self.assertNotIn(b"InputError", result.stderr)
         self.assertNotIn(b"Traceback", result.stderr)
 
     def test_short_circuit_prevents_division_error(self):
