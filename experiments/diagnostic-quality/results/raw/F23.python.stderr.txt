@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\F23\program.py", line 2, in <module>
+    print(1 / 0)
+          ~~^~~
+ZeroDivisionError: division by zero

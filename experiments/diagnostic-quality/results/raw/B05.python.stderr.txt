@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\B05\program.py", line 3, in <module>
+    print(totl)
+          ^^^^
+NameError: name 'totl' is not defined. Did you mean: 'total'?

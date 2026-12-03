@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\C09\program.py", line 2, in <module>
+    print(3 + "2")
+          ~~^~~~~
+TypeError: unsupported operand type(s) for +: 'int' and 'str'

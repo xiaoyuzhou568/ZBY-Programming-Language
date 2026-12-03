@@ -1,0 +1,5 @@
+program.zby:3:11: NameError: 未定义变量 'value'
+  3 |     print(value);
+    |           ^^^^^
+ZBY 调用路径（外层 → 内层）：
+  read_local() @ 6:1

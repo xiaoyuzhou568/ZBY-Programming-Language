@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\F24\program.py", line 2, in <module>
+    input()
+    ~~~~~^^
+EOFError: EOF when reading a line

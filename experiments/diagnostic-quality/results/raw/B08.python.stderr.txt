@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\B08\program.py", line 6, in <module>
+    read_local()
+    ~~~~~~~~~~^^
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\B08\program.py", line 3, in read_local
+    print(value)
+          ^^^^^
+UnboundLocalError: cannot access local variable 'value' where it is not associated with a value

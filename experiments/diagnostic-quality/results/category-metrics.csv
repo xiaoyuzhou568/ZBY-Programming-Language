@@ -1,0 +1,15 @@
+group,system,programs,verified,reported_line_matches,reference_in_display_span,printed_column_or_caret,expected_actual_fields,explicit_suggestion,call_context,stack_format,median_stderr_lines
+词法与语法,zby,4,4,3,2,4,0,0,0,0,3.0
+词法与语法,python,4,4,4,4,4,0,0,0,0,4.0
+名称与作用域,zby,4,4,4,4,4,0,0,1,1,3.0
+名称与作用域,python,4,4,4,4,4,0,2,1,4,5.0
+类型错误,zby,5,5,5,5,5,5,0,0,0,5
+类型错误,python,5,5,5,5,5,0,0,0,5,5
+函数调用,zby,3,3,3,3,3,1,0,0,0,3
+函数调用,python,3,3,3,3,3,0,0,0,3,5
+数组与结构体,zby,3,3,3,3,3,0,0,0,0,3
+数组与结构体,python,3,3,3,3,3,0,0,0,3,5
+输入与数值转换,zby,4,4,4,4,4,0,0,0,0,3.0
+输入与数值转换,python,4,4,4,4,4,0,0,0,4,5.0
+主要样本合计,zby,23,23,22,21,23,6,0,1,1,3
+主要样本合计,python,23,23,23,23,23,0,2,1,19,5

@@ -1,0 +1,3 @@
+program.zby:3:21: ValueError: 结构体字段不完整或非法；缺少 ['score']，未知 []
+  3 | let item: Student = Student { name: "Ada" };
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^

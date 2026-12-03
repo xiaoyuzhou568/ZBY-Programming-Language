@@ -1,0 +1,3 @@
+program.zby:3:7: NameError: 未定义变量 'totl'
+  3 | print(totl);
+    |       ^^^^

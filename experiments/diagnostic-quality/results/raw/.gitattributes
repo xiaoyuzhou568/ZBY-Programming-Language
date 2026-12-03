@@ -1,1 +1,1 @@
-*.txt -text whitespace=cr-at-eol
+*.txt -text whitespace=cr-at-eol,-blank-at-eol

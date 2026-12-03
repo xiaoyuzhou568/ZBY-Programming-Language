@@ -1,0 +1,58 @@
+{
+  "status": "not_rated",
+  "filled_cells": 0,
+  "primary_pairs_available": 23,
+  "primary_pairs_fully_rated": 0,
+  "excluded_items": 2,
+  "systems": {},
+  "groups": {
+    "类型错误": {},
+    "名称与作用域": {},
+    "词法与语法": {},
+    "函数调用": {},
+    "数组与结构体": {},
+    "输入与数值转换": {}
+  },
+  "agreement": {
+    "location": {
+      "pairs": {
+        "r1-r2": null,
+        "r1-r3": null,
+        "r2-r3": null
+      },
+      "mean_defined": null
+    },
+    "category": {
+      "pairs": {
+        "r1-r2": null,
+        "r1-r3": null,
+        "r2-r3": null
+      },
+      "mean_defined": null
+    },
+    "cause": {
+      "pairs": {
+        "r1-r2": null,
+        "r1-r3": null,
+        "r2-r3": null
+      },
+      "mean_defined": null
+    },
+    "fix": {
+      "pairs": {
+        "r1-r2": null,
+        "r1-r3": null,
+        "r2-r3": null
+      },
+      "mean_defined": null
+    },
+    "organization": {
+      "pairs": {
+        "r1-r2": null,
+        "r1-r3": null,
+        "r2-r3": null
+      },
+      "mean_defined": null
+    }
+  }
+}

@@ -1,0 +1,3 @@
+program.zby:3:7: IndexError: 数组下标越界
+  3 | print(values[2]);
+    |       ^^^^^^^^^

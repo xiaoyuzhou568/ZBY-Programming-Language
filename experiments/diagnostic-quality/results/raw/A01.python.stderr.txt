@@ -1,0 +1,4 @@
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\A01\program.py", line 2
+    print("unfinished)
+          ^
+SyntaxError: unterminated string literal (detected at line 2)

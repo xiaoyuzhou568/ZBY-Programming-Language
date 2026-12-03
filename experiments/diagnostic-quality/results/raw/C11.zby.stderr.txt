@@ -1,0 +1,5 @@
+program.zby:2:5: TypeError: len 仅接受 string 或数组
+  2 | len(3);
+    |     ^
+期望类型：string 或数组
+实际类型：int

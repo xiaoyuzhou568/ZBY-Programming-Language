@@ -1,0 +1,3 @@
+program.zby:2:20: LexError: 字符串不能直接跨行；请使用 \n 转义
+  2 | print("unfinished);
+    |                    ^

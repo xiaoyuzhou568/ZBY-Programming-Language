@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\E20\program.py", line 9, in <module>
+    item = Student(name="Ada")
+TypeError: Student.__init__() missing 1 required positional argument: 'score'

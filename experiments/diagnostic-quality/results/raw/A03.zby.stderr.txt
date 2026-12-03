@@ -1,0 +1,3 @@
+program.zby:2:11: SyntaxError: 此处期望表达式，实际为 ')'
+  2 | print(1 + );
+    |           ^

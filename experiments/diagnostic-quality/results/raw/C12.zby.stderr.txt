@@ -1,0 +1,5 @@
+program.zby:3:14: TypeError: 期望 int，实际 string；不允许隐式转换
+  3 | print(values["0"]);
+    |              ^^^
+期望类型：int
+实际类型：string

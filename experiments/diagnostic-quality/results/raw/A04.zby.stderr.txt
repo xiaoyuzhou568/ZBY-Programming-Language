@@ -1,0 +1,3 @@
+program.zby:2:1: LexError: 非法字符 U+003F
+  2 | ?
+    | ^

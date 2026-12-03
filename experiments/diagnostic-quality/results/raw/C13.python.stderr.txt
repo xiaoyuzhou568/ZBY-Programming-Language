@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\ZBY-Programming-Language\experiments\diagnostic-quality\cases\C13\program.py", line 3, in <module>
+    text[0] = "x"
+    ~~~~^^^
+TypeError: 'str' object does not support item assignment
