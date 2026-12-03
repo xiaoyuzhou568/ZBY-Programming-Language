@@ -1,0 +1,6 @@
+print("before");
+fn read_local() -> void {
+    print(value);
+    let value: int = 3;
+}
+read_local();

@@ -1,0 +1,4 @@
+print("before");
+struct Student { name: string; }
+let item: Student = Student { name: "Ada" };
+print(item.nmae);
