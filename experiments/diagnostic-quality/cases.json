@@ -1,0 +1,602 @@
+[
+  {
+    "id": "A01",
+    "group": "词法与语法",
+    "intent": "未闭合字符串",
+    "primary": true,
+    "comparability": "两边都漏写字符串的结束双引号。",
+    "stdin": "",
+    "before": false,
+    "zby": {
+      "file": "cases/A01/program.zby",
+      "expected_category": "LexError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/A01/program.py",
+      "expected_category": "SyntaxError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "A02",
+    "group": "词法与语法",
+    "intent": "缺少右括号",
+    "primary": true,
+    "comparability": "两边 print 调用都漏写右括号，基准位置指向未匹配的左括号。",
+    "stdin": "",
+    "before": false,
+    "zby": {
+      "file": "cases/A02/program.zby",
+      "expected_category": "SyntaxError",
+      "reference": {
+        "line": 2,
+        "column": 6
+      }
+    },
+    "python": {
+      "file": "cases/A02/program.py",
+      "expected_category": "SyntaxError",
+      "reference": {
+        "line": 2,
+        "column": 6
+      }
+    }
+  },
+  {
+    "id": "A03",
+    "group": "词法与语法",
+    "intent": "运算符缺少右操作数",
+    "primary": true,
+    "comparability": "两边的加法都在右操作数出现前结束，基准位置是结束符。",
+    "stdin": "",
+    "before": false,
+    "zby": {
+      "file": "cases/A03/program.zby",
+      "expected_category": "SyntaxError",
+      "reference": {
+        "line": 2,
+        "column": 11
+      }
+    },
+    "python": {
+      "file": "cases/A03/program.py",
+      "expected_category": "SyntaxError",
+      "reference": {
+        "line": 2,
+        "column": 11
+      }
+    }
+  },
+  {
+    "id": "A04",
+    "group": "词法与语法",
+    "intent": "非法字符",
+    "primary": true,
+    "comparability": "两边均在语句位置放入独立的问号，类别命名允许不同。",
+    "stdin": "",
+    "before": false,
+    "zby": {
+      "file": "cases/A04/program.zby",
+      "expected_category": "LexError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/A04/program.py",
+      "expected_category": "SyntaxError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "B05",
+    "group": "名称与作用域",
+    "intent": "使用未定义变量",
+    "primary": true,
+    "comparability": "两边都将已声明的 total 错拼为 totl。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/B05/program.zby",
+      "expected_category": "NameError",
+      "reference": {
+        "line": 3,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/B05/program.py",
+      "expected_category": "NameError",
+      "reference": {
+        "line": 3,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "B06",
+    "group": "名称与作用域",
+    "intent": "调用未定义函数",
+    "primary": true,
+    "comparability": "两边都用拼错的名称调用已声明的函数。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/B06/program.zby",
+      "expected_category": "NameError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/B06/program.py",
+      "expected_category": "NameError",
+      "reference": {
+        "line": 5,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "B07",
+    "group": "名称与作用域",
+    "intent": "访问不存在的结构体字段",
+    "primary": true,
+    "comparability": "ZBY 读取结构体字段，Python 读取标准库数据类实例属性。两边访问的字段名都拼错，参照点取整个成员访问的起点。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/B07/program.zby",
+      "expected_category": "NameError",
+      "reference": {
+        "line": 4,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/B07/program.py",
+      "expected_category": "AttributeError",
+      "reference": {
+        "line": 9,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "B08",
+    "group": "名称与作用域",
+    "intent": "函数局部变量声明前被读取",
+    "primary": true,
+    "comparability": "两边都在局部值首次绑定前读取，且没有同名全局量。Python 预先判定局部作用域，ZBY 按执行时绑定查找。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/B08/program.zby",
+      "expected_category": "NameError",
+      "reference": {
+        "line": 3,
+        "column": 11
+      }
+    },
+    "python": {
+      "file": "cases/B08/program.py",
+      "expected_category": "UnboundLocalError",
+      "reference": {
+        "line": 3,
+        "column": 11
+      }
+    }
+  },
+  {
+    "id": "C09",
+    "group": "类型错误",
+    "intent": "整数与字符串相加",
+    "primary": true,
+    "comparability": "同一整数和同一字符串直接用 + 相加，无显式转换。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/C09/program.zby",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/C09/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "C10",
+    "group": "类型错误",
+    "intent": "字符串执行减法",
+    "primary": true,
+    "comparability": "两边均对两个字符串使用减号。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/C10/program.zby",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/C10/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "C11",
+    "group": "类型错误",
+    "intent": "对整数调用 len",
+    "primary": true,
+    "comparability": "两边都把整数 3 传给 len，基准位置取实参，允许诊断覆盖整个调用。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/C11/program.zby",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 2,
+        "column": 5
+      }
+    },
+    "python": {
+      "file": "cases/C11/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 2,
+        "column": 5
+      }
+    }
+  },
+  {
+    "id": "C12",
+    "group": "类型错误",
+    "intent": "使用字符串作为数组下标",
+    "primary": true,
+    "comparability": "一维 ZBY 数组对照 Python list，两边都使用文本下标。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/C12/program.zby",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 3,
+        "column": 14
+      }
+    },
+    "python": {
+      "file": "cases/C12/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 3,
+        "column": 14
+      }
+    }
+  },
+  {
+    "id": "C13",
+    "group": "类型错误",
+    "intent": "修改字符串下标",
+    "primary": true,
+    "comparability": "两边都试图原地替换不可变字符串的首字符。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/C13/program.zby",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/C13/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "D14",
+    "group": "函数调用",
+    "intent": "用户函数参数不足",
+    "primary": true,
+    "comparability": "同一个需要两个位置参数的函数只得到一个参数。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/D14/program.zby",
+      "expected_category": "ArgumentError",
+      "reference": {
+        "line": 3,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/D14/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 5,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "D15",
+    "group": "函数调用",
+    "intent": "用户函数参数过多",
+    "primary": true,
+    "comparability": "同一个需要两个位置参数的函数收到三个参数。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/D15/program.zby",
+      "expected_category": "ArgumentError",
+      "reference": {
+        "line": 3,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/D15/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 5,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "D16",
+    "group": "函数调用",
+    "intent": "将整数变量作为函数调用",
+    "primary": true,
+    "comparability": "都使用绑定到整数的名称作调用目标。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/D16/program.zby",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/D16/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "E17",
+    "group": "数组与结构体",
+    "intent": "数组读取越界",
+    "primary": true,
+    "comparability": "两边用相同的非负下标读取两个元素的容器。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/E17/program.zby",
+      "expected_category": "IndexError",
+      "reference": {
+        "line": 3,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/E17/program.py",
+      "expected_category": "IndexError",
+      "reference": {
+        "line": 3,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "E18",
+    "group": "数组与结构体",
+    "intent": "数组赋值越界",
+    "primary": true,
+    "comparability": "两边向同一下标写入，普通赋值不扩展容器。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/E18/program.zby",
+      "expected_category": "IndexError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/E18/program.py",
+      "expected_category": "IndexError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "E19",
+    "group": "数组与结构体",
+    "intent": "对空数组执行 pop",
+    "primary": true,
+    "comparability": "两边都移除空容器的末项。ZBY 使用内置函数，Python 使用 list 方法。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/E19/program.zby",
+      "expected_category": "ValueError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/E19/program.py",
+      "expected_category": "IndexError",
+      "reference": {
+        "line": 3,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "E20",
+    "group": "数组与结构体",
+    "intent": "结构体初始化缺少必需字段",
+    "primary": false,
+    "comparability": "两边都省略 score。ZBY 校验结构体字面量的字段集合，Python 校验标准数据类生成的构造函数实参。作为补充对照，不纳入主要评分。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/E20/program.zby",
+      "expected_category": "ValueError",
+      "reference": {
+        "line": 3,
+        "column": 21
+      }
+    },
+    "python": {
+      "file": "cases/E20/program.py",
+      "expected_category": "TypeError",
+      "reference": {
+        "line": 9,
+        "column": 8
+      }
+    }
+  },
+  {
+    "id": "F21",
+    "group": "输入与数值转换",
+    "intent": "非法整数文本转换",
+    "primary": true,
+    "comparability": "同一含非法后缀的十进制文本交给各语言的转换接口。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/F21/program.zby",
+      "expected_category": "ValueError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/F21/program.py",
+      "expected_category": "ValueError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "F22",
+    "group": "输入与数值转换",
+    "intent": "非法浮点文本转换",
+    "primary": true,
+    "comparability": "同一含两个小数点的文本。两边均拒绝；无关的空格或前导零政策未引入。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/F22/program.zby",
+      "expected_category": "ValueError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/F22/program.py",
+      "expected_category": "ValueError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    }
+  },
+  {
+    "id": "F23",
+    "group": "输入与数值转换",
+    "intent": "除零",
+    "primary": true,
+    "comparability": "两边直接做整数操作数的普通除法，除数为零。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/F23/program.zby",
+      "expected_category": "ZeroDivisionError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    },
+    "python": {
+      "file": "cases/F23/program.py",
+      "expected_category": "ZeroDivisionError",
+      "reference": {
+        "line": 2,
+        "column": 7
+      }
+    }
+  },
+  {
+    "id": "F24",
+    "group": "输入与数值转换",
+    "intent": "输入流 EOF",
+    "primary": true,
+    "comparability": "向两边送入空字节序列并关闭 stdin，均只调用一次无提示输入。",
+    "stdin": "",
+    "before": true,
+    "zby": {
+      "file": "cases/F24/program.zby",
+      "expected_category": "InputError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    },
+    "python": {
+      "file": "cases/F24/program.py",
+      "expected_category": "EOFError",
+      "reference": {
+        "line": 2,
+        "column": 1
+      }
+    }
+  }
+]

@@ -1,0 +1,3 @@
+print("before");
+fn announce() -> void { print("OK"); }
+announcee();

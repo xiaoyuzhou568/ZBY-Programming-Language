@@ -1,0 +1,3 @@
+print("before");
+let value: int = 5;
+value();

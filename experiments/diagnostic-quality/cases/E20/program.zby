@@ -1,0 +1,3 @@
+print("before");
+struct Student { name: string; score: int; }
+let item: Student = Student { name: "Ada" };

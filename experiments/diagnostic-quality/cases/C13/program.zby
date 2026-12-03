@@ -1,0 +1,3 @@
+print("before");
+let text: string = "abc";
+text[0] = "x";
