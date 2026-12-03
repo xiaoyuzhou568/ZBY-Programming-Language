@@ -14,7 +14,7 @@ import sys
 from . import ast_nodes as A
 from .errors import LexError
 from .lexer import tokenize, tokenize_file
-from .parser_errors import ZbySyntaxError
+from .parser_errors import ZbyParseResourceError, ZbySyntaxError
 from .tokens import Span, Token, TokenKind
 
 
@@ -26,12 +26,7 @@ COMPARISON_OPS = REL_OPS | EQ_OPS
 
 @dataclass(frozen=True, slots=True)
 class ParserOptions:
-    """Explicit interim policies; these syntax choices are not yet ratified.
-
-    Defaults conservatively reject undecided empty struct declarations and
-    trailing commas. Flags enable research only, not a language specification.
-    """
-    allow_empty_structs: bool = False
+    """Options for parser experiments outside the default V0.2 grammar."""
     allow_trailing_commas: bool = False
 
 
@@ -90,13 +85,19 @@ class Parser:
     def parse_program(self) -> A.Program:
         items: list[A.TopLevel] = []
         first = self.current()
-        while self.current().kind != TokenKind.EOF:
-            if self.at("fn"):
-                items.append(self.parse_function())
-            elif self.at("struct"):
-                items.append(self.parse_struct())
-            else:
-                items.append(self.parse_statement())
+        try:
+            while self.current().kind != TokenKind.EOF:
+                if self.at("fn"):
+                    items.append(self.parse_function())
+                elif self.at("struct"):
+                    items.append(self.parse_struct())
+                else:
+                    items.append(self.parse_statement())
+        except RecursionError:
+            token = self.current()
+            raise ZbyParseResourceError(
+                self.filename, token.line, token.column, "语法分析耗尽解释器递归资源",
+            ) from None
         return A.Program(tuple(items), self.span(first, self.current()))
 
     def parse_type(self, allow_void: bool = False) -> A.TypeRef:
@@ -133,8 +134,8 @@ class Parser:
             last = self.expect(";")
             fields.append(A.StructFieldDecl(field.lexeme, typ, self.span(field, last)))
         end = self.expect("}")
-        if not fields and not self.options.allow_empty_structs:
-            self.error("空结构体是否允许仍待确认；当前保守解析模式暂不接受", name)
+        if not fields:
+            self.error("结构体定义至少需要一个字段", name)
         return A.StructDecl(name.lexeme, tuple(fields), self.span(start, end))
 
     def parse_function(self) -> A.FunctionDecl:
@@ -151,7 +152,7 @@ class Parser:
                 if not self.accept(","):
                     break
                 if self.at(")") and not self.options.allow_trailing_commas:
-                    self.error("参数列表尾随逗号的规则尚待确认")
+                    self.error("参数列表默认不允许尾随逗号")
                 if self.at(")"):
                     break
         self.expect(")")
@@ -398,7 +399,7 @@ class Parser:
                 break
             if self.at(close):
                 if not self.options.allow_trailing_commas:
-                    self.error(f"{context}列表尾随逗号的规则尚待确认")
+                    self.error(f"{context}列表默认不允许尾随逗号")
                 break
         return values
 
@@ -446,7 +447,7 @@ class Parser:
                     break
                 if self.at("}"):
                     if not self.options.allow_trailing_commas:
-                        self.error("结构体初始化字段尾随逗号的规则尚待确认")
+                        self.error("结构体初始化字段默认不允许尾随逗号")
                     break
         end = self.expect("}")
         return A.StructExpr(name.lexeme, tuple(fields), self.span(name, end))
@@ -465,22 +466,29 @@ def main(argv: list[str] | None = None) -> int:
     argparser = argparse.ArgumentParser(description="将 ZBY 源码解析为 AST（不执行程序）")
     argparser.add_argument("source", help=".zby 源文件")
     argparser.add_argument("--show-ast", action="store_true", help="输出完整 AST JSON")
-    argparser.add_argument("--experimental-empty-structs", action="store_true",
-                           help="实验性解析空结构体；不表示语法规则已获认可")
     argparser.add_argument("--experimental-trailing-commas", action="store_true",
-                           help="实验性解析尾随逗号；不表示语法规则已获认可")
+                           help="在语法工具中实验性接受尾随逗号，V0.2 默认拒绝")
     args = argparser.parse_args(argv)
-    options = ParserOptions(args.experimental_empty_structs, args.experimental_trailing_commas)
+    options = ParserOptions(allow_trailing_commas=args.experimental_trailing_commas)
     try:
         ast = parse_file(args.source, options)
-    except (LexError, ZbySyntaxError) as exc:
+    except (LexError, ZbySyntaxError, ZbyParseResourceError) as exc:
         print(exc, file=sys.stderr)
         return 1
     except OSError as exc:
         print(f"{args.source}: InputError: {exc.strerror or exc}", file=sys.stderr)
         return 1
     if args.show_ast:
-        print(json.dumps(asdict(ast), ensure_ascii=False, indent=2))
+        try:
+            output = json.dumps(asdict(ast), ensure_ascii=False, indent=2)
+        except RecursionError:
+            start = ast.span.start
+            error = ZbyParseResourceError(
+                args.source, start.line, start.column, "AST 输出耗尽解释器递归资源",
+            )
+            print(error, file=sys.stderr)
+            return 1
+        print(output)
     else:
         print(f"语法检查通过：{len(ast.items)} 个顶层节点（未执行程序）")
     return 0

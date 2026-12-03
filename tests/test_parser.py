@@ -252,8 +252,9 @@ class TestStructuralChecks(unittest.TestCase):
         source = 'struct Empty {} let e: Empty = Empty {};'
         with self.assertRaises(ZbySyntaxError) as ctx:
             parse(source)
-        self.assertIn('待确认', str(ctx.exception))
-        self.assertIsInstance(parse(source, options=ParserOptions(allow_empty_structs=True)).items[0], A.StructDecl)
+        self.assertIn('结构体定义至少需要一个字段', str(ctx.exception))
+        with self.assertRaises(ZbySyntaxError):
+            parse(source, options=ParserOptions(allow_trailing_commas=True))
         with self.assertRaises(ZbySyntaxError):
             parse('print(1,);')
         self.assertIsInstance(parse('print(1,);', options=ParserOptions(allow_trailing_commas=True)).items[0], A.CallStatement)
@@ -261,6 +262,33 @@ class TestStructuralChecks(unittest.TestCase):
             parse('struct S {a: int;} let x: S = S {a: 1,};')
         opts = ParserOptions(allow_trailing_commas=True)
         self.assertIsInstance(parse('struct S {a: int;} let x: S = S {a: 1,};',options=opts).items[1], A.VarDecl)
+
+    def test_trailing_comma_policy_applies_to_each_list(self):
+        experimental = ParserOptions(allow_trailing_commas=True)
+        for source in (
+            'let a: int[] = [1,];',
+            'print(1,);',
+            'fn f(x: int,) -> void {}',
+            'struct S { x: int; } let s: S = S { x: 1, };',
+        ):
+            with self.subTest(source=source):
+                with self.assertRaises(ZbySyntaxError):
+                    parse(source)
+                self.assertIsInstance(parse(source, options=experimental), A.Program)
+        for options in (None, experimental):
+            with self.subTest(options=options), self.assertRaises(ZbySyntaxError):
+                parse('print(,);', options=options)
+
+    def test_empty_argument_lists_are_valid(self):
+        program = parse('fn f() -> void {} f(); print();')
+        self.assertEqual(program.items[0].parameters, ())
+        self.assertEqual(program.items[1].call.arguments, ())
+        self.assertEqual(program.items[2].call.arguments, ())
+
+    def test_deferred_increment_and_compound_assignment_remain_invalid(self):
+        for statement in ('i++;', 'i--;', 'i += 1;', 'i -= 1;'):
+            with self.subTest(statement=statement), self.assertRaises(ZbySyntaxError):
+                parse('let i: int = 0; ' + statement)
 
     def test_file_and_cli(self):
         with tempfile.TemporaryDirectory() as d:
@@ -287,10 +315,9 @@ class TestGrammarAuditCorpus(unittest.TestCase):
         for item in data:
             source = item['source']
             category = item['expected']
-            opts = ParserOptions(allow_empty_structs=True) if item['id']=='S28' else None
             with self.subTest(case=item['id'], category=category):
                 if category in ('accept','semantic-reject'):
-                    p = parse(source, options=opts)
+                    p = parse(source)
                     self.assertIsInstance(p,A.Program)
                 elif category in ('reject','structural-reject'):
                     with self.assertRaises((LexError,ZbySyntaxError)):

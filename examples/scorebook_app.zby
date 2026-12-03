@@ -1,0 +1,174 @@
+// 交互式成绩簿。退出后不保存数据。
+struct Student {
+    id: string;
+    name: string;
+    scores: int[];
+}
+
+fn find_student(students: Student[], id: string) -> int {
+    for (let i: int = 0; i < len(students); i = i + 1) {
+        if (students[i].id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+fn sum_scores(scores: int[]) -> int {
+    let total: int = 0;
+    for (let i: int = 0; i < len(scores); i = i + 1) {
+        total = total + scores[i];
+    }
+    return total;
+}
+
+fn valid_score(text: string) -> bool {
+    let count: int = len(text);
+    if (count == 0 or count > 3) {
+        return false;
+    }
+    if (count > 1 and text[0] == "0") {
+        return false;
+    }
+    let digits: string = "0123456789";
+    for (let i: int = 0; i < count; i = i + 1) {
+        let found: bool = false;
+        for (let j: int = 0; j < len(digits); j = j + 1) {
+            if (text[i] == digits[j]) {
+                found = true;
+                break;
+            }
+        }
+        if (not found) {
+            return false;
+        }
+    }
+    return to_int(text) <= 100;
+}
+
+fn add_student(students: Student[]) -> void {
+    let id: string = input("学号: ");
+    if (id == "") {
+        print("学号不能为空。");
+        return;
+    }
+    if (find_student(students, id) >= 0) {
+        print("学号已存在。");
+        return;
+    }
+    let name: string = input("姓名: ");
+    if (name == "") {
+        print("姓名不能为空。");
+        return;
+    }
+    push(students, Student { id: id, name: name, scores: [] });
+    print("已登记:", id, name);
+}
+
+fn select_student(students: Student[]) -> int {
+    let id: string = input("学号: ");
+    let index: int = find_student(students, id);
+    if (index < 0) {
+        print("未找到该学号。");
+    }
+    return index;
+}
+
+fn change_name(students: Student[]) -> void {
+    let index: int = select_student(students);
+    if (index < 0) {
+        return;
+    }
+    let name: string = input("新姓名: ");
+    if (name == "") {
+        print("姓名不能为空。");
+        return;
+    }
+    students[index].name = name;
+    print("已更新:", students[index].id, name);
+}
+
+fn record_score(students: Student[]) -> void {
+    let index: int = select_student(students);
+    if (index < 0) {
+        return;
+    }
+    let text: string = input("分数: ");
+    if (not valid_score(text)) {
+        print("请输入 0 到 100 的整数，不能添加空格、符号或前导零。");
+        return;
+    }
+    let score: int = to_int(text);
+    push(students[index].scores, score);
+    print("已录入:", students[index].id, score);
+}
+
+fn show_student(students: Student[]) -> void {
+    let index: int = select_student(students);
+    if (index < 0) {
+        return;
+    }
+    let student: Student = students[index];
+    print("学生:", student.id, student.name);
+    print("成绩:", student.scores);
+    let count: int = len(student.scores);
+    if (count == 0) {
+        print("该学生暂无成绩。");
+        return;
+    }
+    print("平均分:", sum_scores(student.scores) / count);
+}
+
+fn show_summary(students: Student[]) -> void {
+    let total: int = 0;
+    let count: int = 0;
+    for (let i: int = 0; i < len(students); i = i + 1) {
+        total = total + sum_scores(students[i].scores);
+        count = count + len(students[i].scores);
+    }
+    print("学生人数:", len(students));
+    print("成绩条数:", count);
+    if (count == 0) {
+        print("暂无成绩可统计。");
+        return;
+    }
+    print("全班平均分:", total / count);
+}
+
+fn list_students(students: Student[]) -> void {
+    if (len(students) == 0) {
+        print("暂无学生。");
+        return;
+    }
+    print("学生名单（学号、姓名、成绩条数）");
+    for (let i: int = 0; i < len(students); i = i + 1) {
+        let student: Student = students[i];
+        print(student.id, student.name, len(student.scores));
+    }
+}
+
+let students: Student[] = [];
+print("学生成绩管理");
+print("1 新增学生 | 2 修改姓名 | 3 录入成绩 | 4 查询学生");
+print("5 全班统计 | 6 学生名单 | 0 退出");
+while (true) {
+    let choice: string = input("请选择: ");
+    if (choice == "0") {
+        print("再见。");
+        break;
+    } else if (choice == "1") {
+        add_student(students);
+    } else if (choice == "2") {
+        change_name(students);
+    } else if (choice == "3") {
+        record_score(students);
+    } else if (choice == "4") {
+        show_student(students);
+    } else if (choice == "5") {
+        show_summary(students);
+    } else if (choice == "6") {
+        list_students(students);
+    } else {
+        print("无效菜单选项。");
+    }
+}

@@ -1,0 +1,16 @@
+fn bump(value: int) -> int {
+    return value + 3;
+}
+
+fn twice(value: int) -> int {
+    return value * 2;
+}
+
+let size: int = to_int(input());
+let i: int = 0;
+let total: int = 0;
+while (i < size) {
+    total = total + twice(bump(i));
+    i = i + 1;
+}
+print(total);

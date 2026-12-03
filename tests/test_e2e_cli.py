@@ -126,6 +126,37 @@ class InterpreterBlackBoxTests(unittest.TestCase):
         self.assertIn(b"SyntaxError", result.stderr)
         self.assertIn(b"2 | let x", result.stderr)
 
+    def test_deeply_nested_source_reports_resource_error_without_execution(self):
+        source = 'print("before");\nprint(' + '(' * 500 + '1' + ')' * 500 + ');'
+        with tempfile.TemporaryDirectory(prefix="zby-e2e-") as temp:
+            path = Path(temp) / "main.zby"
+            path.write_text(source, encoding="utf-8")
+            for module in ("zby", "zby.parser"):
+                with self.subTest(module=module):
+                    result = self.run_cli(module, str(path))
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertRegex(result.stderr, rb"main\.zby:2:\d+: ResourceError:")
+                    self.assertNotIn(b"Traceback", result.stderr)
+                    self.assertNotIn(b"RecursionError", result.stderr)
+
+    def test_deep_expression_execution_and_ast_export_report_resource_errors(self):
+        source = 'print("before");\nprint(' + '1+' * 1200 + '1);'
+        with tempfile.TemporaryDirectory(prefix="zby-e2e-") as temp:
+            path = Path(temp) / "main.zby"
+            path.write_text(source, encoding="utf-8")
+            for module, args, stdout in (
+                ("zby", (), b"before\n"),
+                ("zby.parser", ("--show-ast",), b""),
+            ):
+                with self.subTest(module=module):
+                    result = self.run_cli(module, *args, str(path))
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, stdout)
+                    self.assertRegex(result.stderr, rb"main\.zby:\d+:\d+: ResourceError:")
+                    self.assertNotIn(b"Traceback", result.stderr)
+                    self.assertNotIn(b"RecursionError", result.stderr)
+
     def test_source_late_lexical_error_prevents_execution(self):
         result = self.execute('print("earlier");\n@')
         self.assertEqual(result.returncode, 1)
@@ -260,6 +291,29 @@ print("before");
         self.assertEqual(result.stdout, b"5 2 e 7\n")
         self.assertEqual(result.stderr, b"")
 
+    def test_runtime_type_error_fields_are_rendered(self):
+        for source, expected, actual in (
+            ("push(1, 2);", "数组", "int"),
+            ("pop(1);", "数组", "int"),
+            ("clone(1);", "数组或结构体", "int"),
+            ("let a: int[] = []; to_int(a);", "int 或 float 或 string", "int[]"),
+            ("let a: int[] = []; to_float(a);", "int 或 float 或 string", "int[]"),
+            ("let a: int[] = []; to_string(a);", "int 或 float 或 string 或 bool", "int[]"),
+            ("print(1.field);", "结构体", "int"),
+            ("print(-true);", "int 或 float", "bool"),
+            ("print(1 + 2.0);", "同类型的 int 或 float 或 string", "int 与 float"),
+            ("let n: int = 1; n();", "函数", "int"),
+        ):
+            with self.subTest(source=source):
+                result = self.execute(source)
+                stderr = result.stderr.decode("utf-8")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(": TypeError:", stderr)
+                self.assertIn(f"1 | {source}", stderr)
+                self.assertIn(f"期望类型：{expected}\n实际类型：{actual}\n", stderr)
+                self.assertNotIn("Traceback", stderr)
+
     def test_type_mismatch_has_source_and_types(self):
         result = self.execute('let age: int = "twenty";')
         s = result.stderr.decode("utf-8")
@@ -340,6 +394,8 @@ f();"""
                 self.assertEqual(result.returncode, 1)
                 self.assertEqual(result.stdout, b"")
                 self.assertIn(": ResourceError:", stderr)
+                if args:
+                    self.assertIn(": ResourceError: 函数调用耗尽解释器递归资源", stderr)
                 self.assertNotIn("Traceback", stderr)
                 self.assertNotIn("RecursionError", stderr)
                 path = stderr.split("ZBY 调用路径（外层 → 内层）：\n", 1)
@@ -448,15 +504,95 @@ print(n);'''
         self.assertEqual(result.stdout, b"a\nb\n")
         self.assertEqual(result.stderr, b"")
 
-    def test_known_pending_empty_struct_is_rejected_by_default(self):
+    def test_frozen_contexts_fields_and_for_updates(self):
+        result = self.execute(
+            'struct Group { len: int[]; }\n'
+            'fn empty(items: int[]) -> int[] { return []; }\n'
+            'let group: Group = Group { len: [] };\n'
+            'let spare: int[] = empty([]);\n'
+            'group.len = [];\n'
+            'push(group.len, 0);\n'
+            'for (let i: int = 0; group.len[0] < 2; group.len[0] = group.len[0] + 1) {\n'
+            '    print(group.len[0]);\n'
+            '}\n'
+            'print(len(group.len), group.len[0], len(spare));'
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"0\n1\n1 2 0\n")
+        self.assertEqual(result.stderr, b"")
+
+    def test_zero_argument_calls_enforce_signatures(self):
+        valid = self.execute('fn zero() -> int { return 7; } print(zero()); print();')
+        self.assertEqual((valid.returncode, valid.stdout, valid.stderr), (0, b"7\n\n", b""))
+        for source in ('fn f(n: int) -> int { return n; } f();', 'len();'):
+            with self.subTest(source=source):
+                invalid = self.execute(source)
+                self.assertEqual((invalid.returncode, invalid.stdout), (1, b""))
+                self.assertIn(b": ArgumentError:", invalid.stderr)
+
+    def test_generic_builtin_calls_do_not_infer_empty_array_types(self):
+        for source in ('len([]);', 'push([], 1);'):
+            with self.subTest(source=source):
+                result = self.execute(source)
+                self.assertEqual((result.returncode, result.stdout), (1, b""))
+                self.assertIn(b": TypeError:", result.stderr)
+                self.assertIn("空数组 [] 必须有明确的数组类型上下文".encode("utf-8"), result.stderr)
+
+    def test_assignment_reports_first_failure_in_execution_order(self):
+        for rhs, error in (('return "wrong";', b"TypeError"), ('return 8 / 0;', b"ZeroDivisionError")):
+            with self.subTest(rhs=rhs):
+                result = self.execute(
+                    'let a: int[] = [1];\n'
+                    f'fn change() -> string {{ pop(a); print("rhs"); {rhs} }}\n'
+                    'a[0] = change();'
+                )
+                self.assertEqual((result.returncode, result.stdout), (1, b"rhs\n"))
+                self.assertIn(b": " + error + b":", result.stderr)
+                self.assertNotIn(b"IndexError", result.stderr)
+
+    def test_frozen_float_output_preserves_float_and_zero_sign(self):
+        result = self.execute('print(1.0, 0.0, -0.0, 0.1, 1.0000000000000002);')
+        self.assertEqual(
+            (result.returncode, result.stdout, result.stderr),
+            (0, b"1.0 0.0 -0.0 0.1 1.0000000000000002\n", b""),
+        )
+
+    def test_empty_struct_is_rejected(self):
         result = self.execute('struct Empty {}')
         self.assertEqual(result.returncode, 1)
         self.assertIn(b"SyntaxError", result.stderr)
+        self.assertIn("结构体定义至少需要一个字段".encode("utf-8"), result.stderr)
 
-    def test_known_pending_trailing_comma_is_rejected_by_default(self):
-        result = self.execute('let a: int[] = [1, 2,];')
-        self.assertEqual(result.returncode, 1)
-        self.assertIn(b"SyntaxError", result.stderr)
+    def test_empty_initializer_is_missing_required_fields(self):
+        result = self.execute('struct Data { value: int; } let data: Data = Data {};')
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        self.assertIn(b": ValueError:", result.stderr)
+
+    def test_trailing_comma_is_rejected_by_default(self):
+        for source in (
+            "fn f(x: int,) -> void {}",
+            "print(1,);",
+            "let a: int[] = [1, 2,];",
+            "struct Data { value: int; } let data: Data = Data { value: 1, };",
+        ):
+            with self.subTest(source=source):
+                result = self.execute('print("before");\n' + source)
+                self.assertEqual((result.returncode, result.stdout), (1, b""))
+                self.assertIn(b": SyntaxError:", result.stderr)
+
+    def assert_scorebook_transcript(self, scenario: str) -> None:
+        fixtures = ROOT / "tests" / "fixtures" / "scorebook"
+        inputs = (fixtures / f"{scenario}-input.txt").read_text(encoding="utf-8")
+        expected = (fixtures / f"{scenario}-output.txt").read_text(encoding="utf-8")
+        result = self.run_cli("zby", "examples/scorebook_app.zby", input_bytes=inputs.encode("utf-8"))
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
+        self.assertEqual(result.stdout, expected.encode("utf-8"))
+
+    def test_scorebook_app_normal_transcript(self):
+        self.assert_scorebook_transcript("normal")
+
+    def test_scorebook_app_recovers_from_invalid_input(self):
+        self.assert_scorebook_transcript("invalid")
 
 
 if __name__ == "__main__":

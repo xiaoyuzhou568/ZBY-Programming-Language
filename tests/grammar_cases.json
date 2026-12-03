@@ -164,8 +164,8 @@
   {
     "id": "S28",
     "source": "struct Empty {} let e: Empty = Empty {};",
-    "expected": "accept",
-    "note": "草案允许，但该语言规则尚待确认"
+    "expected": "reject",
+    "note": "V0.2 冻结规则要求结构体定义至少包含一个字段"
   },
   {
     "id": "X01",
