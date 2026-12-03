@@ -11,6 +11,14 @@ from zby.lexer import BUILTIN_NAMES, KEYWORDS, tokenize, tokenize_file
 from zby.tokens import TokenKind
 
 
+# Fixed reference lists from language-spec.md §2.2 (DD-054).
+SPEC_KEYWORDS = frozenset(
+    "let fn return struct if else while for break continue true false and or not "
+    "int float string bool void".split()
+)
+SPEC_BUILTINS = frozenset("print input len push pop clone to_int to_float to_string int_div".split())
+
+
 def pairs(src: str) -> list[tuple[str, str]]:
     return [(tok.kind.value, tok.lexeme) for tok in tokenize(src) if tok.kind != TokenKind.EOF]
 
@@ -20,14 +28,16 @@ class TestLexer(unittest.TestCase):
         self.assertEqual(len(KEYWORDS), 20)
         self.assertEqual(len(BUILTIN_NAMES), 10)
         self.assertEqual(len(KEYWORDS & BUILTIN_NAMES), 0)
+        self.assertEqual(KEYWORDS, SPEC_KEYWORDS)
+        self.assertEqual(BUILTIN_NAMES, SPEC_BUILTINS)
 
     def test_all_keywords_tokenized_as_keyword(self):
-        tokens = tokenize(" ".join(sorted(KEYWORDS)))
-        self.assertEqual([tok.lexeme for tok in tokens[:-1]], sorted(KEYWORDS))
+        tokens = tokenize(" ".join(sorted(SPEC_KEYWORDS)))
+        self.assertEqual([tok.lexeme for tok in tokens[:-1]], sorted(SPEC_KEYWORDS))
         self.assertTrue(all(tok.kind == TokenKind.KEYWORD for tok in tokens[:-1]))
 
     def test_all_builtin_names_are_identifiers(self):
-        tokens = tokenize(" ".join(sorted(BUILTIN_NAMES)))
+        tokens = tokenize(" ".join(sorted(SPEC_BUILTINS)))
         self.assertTrue(all(tok.kind == TokenKind.IDENTIFIER for tok in tokens[:-1]))
 
     def test_spans_utf8_unicode_crlf_tab_and_bom(self):

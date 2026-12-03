@@ -5,21 +5,21 @@ traceback or implicit conversion is part of ZBY semantics.
 """
 from __future__ import annotations
 
-import argparse
 from dataclasses import dataclass, field
 from fractions import Fraction
 import math
 from pathlib import Path
 import re
 import sys
-from typing import NoReturn, TextIO
+from typing import BinaryIO, NoReturn, TextIO
 
 from . import ast_nodes as A
+from .cli import CliArgumentParser, configure_output, stdout_error
 from .errors import LexError
-from .diagnostics import render_diagnostic, source_for_diagnostic
+from .diagnostics import escape_control_characters, render_diagnostic, source_for_diagnostic
 from .lexer import BUILTIN_NAMES
 from .parser import parse, parse_file
-from .parser_errors import ZbySyntaxError
+from .parser_errors import ZbyParseResourceError, ZbySyntaxError
 from .tokens import Span
 
 
@@ -28,6 +28,19 @@ FLOAT_PATTERN = re.compile(
     r"[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z",
     re.ASCII,
 )
+BINARY_OPERAND_TYPES = {
+    "+": "int 或 float 或 string",
+    "-": "int 或 float",
+    "*": "int 或 float",
+    "/": "int 或 float",
+    "%": "int",
+    "<": "int 或 float",
+    "<=": "int 或 float",
+    ">": "int 或 float",
+    ">=": "int 或 float",
+    "==": "int 或 float 或 string 或 bool",
+    "!=": "int 或 float 或 string 或 bool",
+}
 
 
 @dataclass(eq=False)
@@ -193,7 +206,7 @@ def printable(value: object, *, nested: bool = False,
 
 class Interpreter:
     def __init__(self, *, filename: str = "<source>",
-                 stdout: TextIO | None = None, stdin: TextIO | None = None,
+                 stdout: TextIO | None = None, stdin: TextIO | BinaryIO | None = None,
                  max_call_depth: int = 128) -> None:
         if max_call_depth < 1:
             raise ValueError("max_call_depth must be positive")
@@ -241,7 +254,11 @@ class Interpreter:
         primitive = {"int", "float", "string", "bool"}
         if typ.name == "void":
             if typ.array or not allow_void:
-                self.fail("TypeError", "void 只能用作函数返回类型", typ)
+                self.fail(
+                    "TypeError", "void 只能用作函数返回类型", typ,
+                    expected_type="有效的一维数组类型" if typ.array else "非 void 类型",
+                    actual_type="void[]" if typ.array else "void",
+                )
             return "void"
         if typ.name not in primitive and typ.name not in self.structs:
             self.fail("NameError", f"未知或尚未注册的类型 {typ.name!r}", typ)
@@ -297,8 +314,12 @@ class Interpreter:
             if expr.operator == "not":
                 self.exact_type(v, "bool", expr.value)
                 return not v
-            if value_type(v) not in ("int", "float"):
-                self.fail("TypeError", "一元负号只接受 int 或 float", expr)
+            actual = value_type(v)
+            if actual not in ("int", "float"):
+                self.fail(
+                    "TypeError", "一元负号只接受 int 或 float", expr,
+                    expected_type="int 或 float", actual_type=actual,
+                )
             return -v
         if isinstance(expr, A.BinaryExpr):
             return self.eval_binary(expr)
@@ -315,7 +336,10 @@ class Interpreter:
                 if element_type is None:
                     element_type = value_type(value)
                     if element_type.endswith("[]") or element_type == "void":
-                        self.fail("TypeError", "数组元素必须为基本类型或结构体，不支持嵌套数组或 void", element)
+                        self.fail(
+                            "TypeError", "数组元素必须为基本类型或结构体，不支持嵌套数组或 void", element,
+                            expected_type="基本类型或结构体", actual_type=element_type,
+                        )
                 self.exact_type(value, element_type, element)
                 elements.append(value)
             if element_type is None:
@@ -361,7 +385,11 @@ class Interpreter:
         if isinstance(expr, A.FieldExpr):
             target = self.evaluate(expr.target)
             if not isinstance(target, ZbyStruct):
-                self.fail("TypeError", f"类型 {value_type(target)} 不支持字段访问", expr)
+                actual = value_type(target)
+                self.fail(
+                    "TypeError", f"类型 {actual} 不支持字段访问", expr,
+                    expected_type="结构体", actual_type=actual,
+                )
             if expr.field not in target.fields:
                 self.fail("NameError", f"结构体 {target.type_name} 不存在字段 {expr.field!r}", expr)
             return target.fields[expr.field]
@@ -381,24 +409,41 @@ class Interpreter:
             return right
         right = self.evaluate(expr.right)
         lt, rt = value_type(left), value_type(right)
+        expected = BINARY_OPERAND_TYPES.get(op)
         if lt != rt:
-            self.fail("TypeError", f"{op} 不支持 {lt} 与 {rt} 混合运算", expr)
+            self.fail(
+                "TypeError", f"{op} 不支持 {lt} 与 {rt} 混合运算", expr,
+                expected_type=f"同类型的 {expected}" if expected else None,
+                actual_type=f"{lt} 与 {rt}",
+            )
         if op in {"==", "!="}:
             if lt not in {"int", "float", "string", "bool"}:
-                self.fail("TypeError", f"{lt} 类型不能直接比较相等", expr)
+                self.fail(
+                    "TypeError", f"{lt} 类型不能直接比较相等", expr,
+                    expected_type=expected, actual_type=lt,
+                )
             equal = left == right
             return equal if op == "==" else not equal
         if op in {"<", "<=", ">", ">="}:
             if lt not in {"int", "float"}:
-                self.fail("TypeError", "大小比较仅支持同类型数值", expr)
+                self.fail(
+                    "TypeError", "大小比较仅支持同类型数值", expr,
+                    expected_type=expected, actual_type=lt,
+                )
             return {"<":lambda: left < right, "<=":lambda: left <= right,
                     ">":lambda: left > right, ">=":lambda: left >= right}[op]()
         if op == "+" and lt == "string":
             return left + right
         if lt not in {"int", "float"}:
-            self.fail("TypeError", f"运算符 {op} 不支持 {lt}", expr)
+            self.fail(
+                "TypeError", f"运算符 {op} 不支持 {lt}", expr,
+                expected_type=expected, actual_type=lt,
+            )
         if op == "%" and lt != "int":
-            self.fail("TypeError", "取余运算只支持 int", expr)
+            self.fail(
+                "TypeError", "取余运算只支持 int", expr,
+                expected_type=expected, actual_type=lt,
+            )
         if op not in {"+", "-", "*", "/", "%"}:
             self.fail("TypeError", f"不支持运算符 {op}", expr)
         if op in {"/", "%"} and right == 0:
@@ -430,8 +475,12 @@ class Interpreter:
             return self.call_builtin(name, expr)
         if name in self.functions:
             return self.call_function(self.functions[name], expr)
-        if self.scope.find(name) is not None:
-            self.fail("TypeError", f"变量 {name!r} 不是可调用函数", expr)
+        owner = self.scope.find(name)
+        if owner is not None:
+            self.fail(
+                "TypeError", f"变量 {name!r} 不是可调用函数", expr,
+                expected_type="函数", actual_type=value_type(owner.values[name].value),
+            )
         self.fail("NameError", f"函数 {name!r} 在调用时尚未注册", expr)
 
     def checked_args(self, expr: A.CallExpr, expected: list[str] | None) -> list[object]:
@@ -453,7 +502,10 @@ class Interpreter:
             for arg in expr.arguments:
                 val = self.evaluate(arg)
                 if val is VOID:
-                    self.fail("TypeError", "void 返回值不能用于 print 参数", arg)
+                    self.fail(
+                        "TypeError", "void 返回值不能用于 print 参数", arg,
+                        expected_type="基本类型或数组或结构体", actual_type="void",
+                    )
                 args.append(val)
             try:
                 rendered = " ".join(printable(v) for v in args)
@@ -470,8 +522,12 @@ class Interpreter:
                 self.stdout.flush()
             try:
                 line = self.stdin.readline()
+                if isinstance(line, bytes):
+                    line = line.decode("utf-8")
             except UnicodeDecodeError:
                 self.fail("InputError", "标准输入不是有效的 UTF-8", expr)
+            except OSError as exc:
+                self.fail("InputError", f"无法读取标准输入：{exc.strerror or exc}", expr)
             if line == "":
                 self.fail("InputError", "输入流已结束（EOF）", expr)
             return line[:-2] if line.endswith("\r\n") else line[:-1] if line.endswith("\n") else line
@@ -492,7 +548,10 @@ class Interpreter:
                 self.fail("ArgumentError", "push 需要2个参数", expr)
             arr = self.evaluate(expr.arguments[0])
             if not isinstance(arr, ZbyArray):
-                self.fail("TypeError", "push 第一个参数必须是数组", expr.arguments[0])
+                self.fail(
+                    "TypeError", "push 第一个参数必须是数组", expr.arguments[0],
+                    expected_type="数组", actual_type=value_type(arr),
+                )
             value = self.evaluate(expr.arguments[1], arr.element_type)
             self.exact_type(value, arr.element_type, expr.arguments[1])
             arr.elements.append(value)
@@ -502,7 +561,10 @@ class Interpreter:
                 self.fail("ArgumentError", "pop 需要1个参数", expr)
             arr = self.evaluate(expr.arguments[0])
             if not isinstance(arr, ZbyArray):
-                self.fail("TypeError", "pop 参数必须是数组", expr.arguments[0])
+                self.fail(
+                    "TypeError", "pop 参数必须是数组", expr.arguments[0],
+                    expected_type="数组", actual_type=value_type(arr),
+                )
             if not arr.elements:
                 self.fail("ValueError", "不能从空数组中 pop 元素", expr)
             return arr.elements.pop()
@@ -511,7 +573,10 @@ class Interpreter:
                 self.fail("ArgumentError", "clone 需要1个参数", expr)
             value = self.evaluate(expr.arguments[0])
             if not isinstance(value, (ZbyArray, ZbyStruct)):
-                self.fail("TypeError", "clone 仅支持数组与结构体", expr.arguments[0])
+                self.fail(
+                    "TypeError", "clone 仅支持数组与结构体", expr.arguments[0],
+                    expected_type="数组或结构体", actual_type=value_type(value),
+                )
             try:
                 return self.deep_clone(value, {})
             except (MemoryError, RecursionError):
@@ -549,9 +614,15 @@ class Interpreter:
         if name == "to_string":
             if typ in {"int", "float", "string", "bool"}:
                 return printable(v)
-            self.fail("TypeError", "to_string 不接受复合类型", node)
+            self.fail(
+                "TypeError", f"to_string 不接受 {typ}", node,
+                expected_type="int 或 float 或 string 或 bool", actual_type=typ,
+            )
         if typ not in {"int", "float", "string"}:
-            self.fail("TypeError", f"{name} 不接受 {typ}", node)
+            self.fail(
+                "TypeError", f"{name} 不接受 {typ}", node,
+                expected_type="int 或 float 或 string", actual_type=typ,
+            )
         if name == "to_int":
             if typ == "string":
                 if not INT_PATTERN.fullmatch(v):
@@ -599,10 +670,17 @@ class Interpreter:
             except ReturnFlow as result:
                 if return_type == "void":
                     if result.has_value:
-                        self.fail("TypeError", "void 函数不能返回具体值", result)
+                        actual = value_type(result.value)
+                        self.fail(
+                            "TypeError", "void 函数不能返回具体值", result,
+                            expected_type="void" if actual != "void" else None, actual_type=actual,
+                        )
                     return VOID
                 if not result.has_value:
-                    self.fail("TypeError", "非 void 函数必须返回值", result)
+                    self.fail(
+                        "TypeError", "非 void 函数必须返回值", result,
+                        expected_type=return_type, actual_type="void",
+                    )
                 self.exact_type(result.value, return_type, result)
                 return result.value
             if return_type != "void":
@@ -625,16 +703,25 @@ class Interpreter:
             index = self.evaluate(expr.index)
             self.exact_type(index, "int", expr.index)
             if type(target) is str:
-                self.fail("TypeError", "字符串不可变，不能对字符位置赋值", expr)
+                self.fail(
+                    "TypeError", "字符串不可变，不能对字符位置赋值", expr,
+                    expected_type="数组", actual_type="string",
+                )
             if not isinstance(target, ZbyArray):
-                self.fail("TypeError", "下标赋值目标必须是数组", expr)
+                self.fail(
+                    "TypeError", "下标赋值目标必须是数组", expr,
+                    expected_type="数组", actual_type=value_type(target),
+                )
             if index < 0 or index >= len(target.elements):
                 self.fail("IndexError", "数组赋值下标越界", expr)
             return TargetLocation(target, index, target.element_type, "array")
         if isinstance(expr, A.FieldExpr):
             target = self.evaluate(expr.target)
             if not isinstance(target, ZbyStruct):
-                self.fail("TypeError", "字段赋值目标必须是结构体", expr)
+                self.fail(
+                    "TypeError", "字段赋值目标必须是结构体", expr,
+                    expected_type="结构体", actual_type=value_type(target),
+                )
             if expr.field not in target.fields:
                 self.fail("NameError", f"结构体 {target.type_name} 不存在字段 {expr.field!r}", expr)
             return TargetLocation(target, expr.field, self.structs[target.type_name][expr.field], "struct")
@@ -729,11 +816,14 @@ class Interpreter:
             elif isinstance(item, A.FunctionDecl):
                 self.register_function(item)
             else:
-                self.execute_statement(item)
+                try:
+                    self.execute_statement(item)
+                except RecursionError:
+                    self.fail("ResourceError", "语句执行耗尽解释器递归资源", item)
 
 
 def run(source: str, filename: str = "<source>", *,
-        stdout: TextIO | None = None, stdin: TextIO | None = None,
+        stdout: TextIO | None = None, stdin: TextIO | BinaryIO | None = None,
         max_call_depth: int = 128) -> Interpreter:
     # Parsing of the entire program happens before ANY statements are executed.
     program = parse(source, filename)
@@ -743,46 +833,44 @@ def run(source: str, filename: str = "<source>", *,
     return vm
 
 
-class _CliArgumentParser(argparse.ArgumentParser):
+class _CliArgumentParser(CliArgumentParser):
     def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
         # argparse uses 2 for usage errors; ZBY uses 1 (DD-069).
         super().exit(1 if status == 2 else status, message)
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_output()
     parser = _CliArgumentParser(description="ZBY V0.2 解释器（开发版本）")
     parser.add_argument("source", type=Path, help="待执行 .zby 源文件")
     parser.add_argument("--max-call-depth", type=int, default=128,
                         help="原型函数调用深度上限，默认128（非正式规范默认值）")
     args = parser.parse_args(argv)
-    # Ensure ZBY's CLI text streams use UTF-8 and LF even on Windows.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(encoding="utf-8", newline="\n")
-            except (OSError, ValueError):
-                pass
-    if hasattr(sys.stdin, "reconfigure"):
-        try:
-            sys.stdin.reconfigure(encoding="utf-8", newline="\n")
-        except (OSError, ValueError):
-            pass
     if args.max_call_depth < 1:
         print("命令行参数错误：--max-call-depth 必须是正整数", file=sys.stderr)
         return 1
+    status = 0
     try:
-        # Use the same decode behavior as the Lexer file entry point.
-        program = parse_file(args.source)
-        vm = Interpreter(filename=str(args.source),
+        try:
+            program = parse_file(args.source)
+        except OSError as exc:
+            diagnostic = f"{args.source}: InputError: {exc.strerror or exc}"
+            print(escape_control_characters(diagnostic), file=sys.stderr)
+            return 1
+        # Reading bytes through LF avoids decoding later lines prefetched by TextIOWrapper.
+        vm = Interpreter(filename=str(args.source), stdin=getattr(sys.stdin, "buffer", sys.stdin),
                          max_call_depth=args.max_call_depth)
         vm.run(program)
-    except (LexError, ZbySyntaxError, ZbyRuntimeError) as exc:
+    except (LexError, ZbySyntaxError, ZbyParseResourceError, ZbyRuntimeError) as exc:
         print(render_diagnostic(exc, source_for_diagnostic(args.source)), file=sys.stderr)
-        return 1
-    except OSError as exc:
-        print(f"{args.source}: InputError: {exc.strerror or exc}", file=sys.stderr)
-        return 1
-    return 0
+        status = 1
+    except OSError:
+        return stdout_error(args.source)
+    try:
+        sys.stdout.flush()
+    except OSError:
+        return stdout_error(args.source)
+    return status
 
 
 if __name__ == "__main__":

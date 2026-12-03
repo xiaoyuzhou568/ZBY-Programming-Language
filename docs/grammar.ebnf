@@ -1,9 +1,10 @@
-(* ZBY V0.2 Parser validation grammar — DRAFT, not a frozen specification. *)
+(* ZBY V0.2 default grammar, checked against Parser cases.
+   This grammar has not been formally proved. *)
 (* Tokens from the Lexer are inputs. Context checks are described below. *)
 
 Program          = { TopLevelItem } ;
 TopLevelItem     = StructDecl | FunctionDecl | Statement ;
-StructDecl       = "struct", Identifier, "{", { FieldDecl }, "}" ;
+StructDecl       = "struct", Identifier, "{", FieldDecl, { FieldDecl }, "}" ;
 FieldDecl        = Identifier, ":", Type, ";" ;
 FunctionDecl     = "fn", Identifier, "(", [ ParamList ], ")", "->", ReturnType, Block ;
 ParamList        = Parameter, { ",", Parameter } ;
@@ -61,9 +62,13 @@ ArgumentList     = Expression, { ",", Expression } ;
   - Name resolution (including whether a direct call names a callable
     function), signature checks, type checks, array element homogeneity,
     and empty-array type contexts are handled at runtime.
-  - Empty struct declaration and trailing comma syntax are STILL UNDECIDED.
-    Default ParserOptions conservatively reject them; explicit experimental
-    flags allow comparing both policies. These flags do NOT approve them.
+  - The optional ArgumentList permits zero arguments. Arity is checked
+    against the function signature.
+  - Struct declarations require at least one field. StructLiteral permits
+    parsing an empty field list; initialization still requires every field.
+  - The default grammar rejects trailing commas in all four list forms.
+    The parser debug CLI's trailing-comma experiment is outside this grammar.
+  - A for update uses the same Assignment production as a statement.
   - Identifiers, numeric/string literals, comments and source coordinates
     are recognized by the Lexer rather than defined by this grammar.
 *)

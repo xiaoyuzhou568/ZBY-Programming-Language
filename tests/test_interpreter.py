@@ -4,12 +4,14 @@ from __future__ import annotations
 import contextlib
 import io
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 from zby import ast_nodes as A
 from zby.errors import LexError
 from zby.interpreter import Interpreter, PrototypeLimitError, ZbyRuntimeError, run, main
+from zby.parser import parse
 from zby.parser_errors import ZbySyntaxError
 from zby.tokens import Position, Span
 
@@ -21,6 +23,49 @@ def execute(source: str, stdin: str = "") -> str:
 
 
 class RuntimeHappyPath(unittest.TestCase):
+    def test_binary_operands_evaluate_left_to_right(self):
+        definitions = '''
+fn left() -> int { print("left"); return 4; }
+fn right() -> int { print("right"); return 2; }
+'''
+        self.assertEqual(execute(definitions + 'print(left() - right());'), 'left\nright\n2\n')
+        output = io.StringIO()
+        vm = Interpreter(stdout=output)
+        vm.run(parse(definitions + 'fn fail_left() -> int { print("failed"); return missing; }'))
+        with self.assertRaises(ZbyRuntimeError) as ctx:
+            vm.run(parse('print(fail_left() - right());'))
+        self.assertEqual(ctx.exception.category, 'NameError')
+        self.assertEqual(output.getvalue(), 'failed\n')
+
+    def test_successful_arguments_evaluate_in_order_before_function_body(self):
+        source = '''
+fn left() -> int { print("left"); return 4; }
+fn right() -> int { print("right"); return 2; }
+fn combine(a: int, b: int) -> int { print("body"); return a - b; }
+print(combine(left(), right()));
+'''
+        self.assertEqual(execute(source), 'left\nright\nbody\n2\n')
+
+    def test_return_from_nested_loops_cleans_scope_and_stacks(self):
+        stdout = io.StringIO()
+        vm = Interpreter(stdout=stdout)
+        vm.run(parse('''
+fn first() -> int {
+    for (let i: int = 0; i < 2; i = i + 1) {
+        let j: int = 0;
+        while (j < 2) {
+            j = j + 1;
+            return j;
+        }
+    }
+    return 99;
+}
+print(first());
+'''))
+        self.assertEqual(stdout.getvalue(), '1\n')
+        self.assertIs(vm.scope, vm.global_scope)
+        self.assertEqual((vm.call_stack, vm.return_types, vm.global_scope.values), ([], [], {}))
+
     def test_integer_precedence(self):
         self.assertEqual(execute('let answer: int = 2 + 3 * 4; print(answer);'), '14\n')
 
@@ -118,6 +163,62 @@ class RuntimeHappyPath(unittest.TestCase):
 
 
 class RuntimeErrors(unittest.TestCase):
+    def test_deep_composite_output_and_clone_fail_without_changing_source(self):
+        depth = sys.getrecursionlimit() + 10
+        declarations = ['struct T0 { value: int; }', 'let a0: T0 = T0 { value: 7 };']
+        for i in range(1, depth + 1):
+            declarations.extend((
+                f"struct T{i} {{ child: T{i - 1}; }}",
+                f"let a{i}: T{i} = T{i} {{ child: a{i - 1} }};",
+            ))
+        stdout = io.StringIO()
+        vm = Interpreter(stdout=stdout)
+        vm.run(parse("\n".join(declarations)))
+        for source, detail in (
+            (f"print(a{depth});", "格式化复合值时资源不足"),
+            (f"let copy: T{depth} = clone(a{depth});", "深拷贝时资源不足"),
+        ):
+            with self.subTest(source=source):
+                with self.assertRaises(ZbyRuntimeError) as ctx:
+                    vm.run(parse(source))
+                self.assertEqual((ctx.exception.category, ctx.exception.detail), ("ResourceError", detail))
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertNotIn("copy", vm.global_scope.values)
+                value = vm.global_scope.values[f"a{depth}"].value
+                for i in range(depth, 0, -1):
+                    self.assertIs(value, vm.global_scope.values[f"a{i}"].value)
+                    value = value.fields["child"]
+                self.assertIs(value, vm.global_scope.values["a0"].value)
+                self.assertEqual(value.fields["value"], 7)
+
+    def test_reuse_interpreter_after_runtime_and_recursion_errors(self):
+        cases = (
+            (
+                128,
+                'fn fail() -> void { for (let i: int = 0; i < 1; i = i + 1) { print(1 / 0); } }',
+                'ZeroDivisionError', '除数不能为零',
+            ),
+            (4, 'fn fail() -> void { fail(); }', 'ResourceError', '函数调用深度超过当前原型上限'),
+            (
+                sys.getrecursionlimit() + 10, 'fn fail() -> void { fail(); }',
+                'ResourceError', '函数调用耗尽解释器递归资源',
+            ),
+        )
+        for limit, function, category, detail in cases:
+            with self.subTest(limit=limit, category=category):
+                stdout = io.StringIO()
+                vm = Interpreter(stdout=stdout, max_call_depth=limit)
+                vm.run(parse('let seen: int[] = []; ' + function))
+                with self.assertRaises(ZbyRuntimeError) as ctx:
+                    vm.run(parse('push(seen, 7); fail(); print("after");'))
+                self.assertEqual((ctx.exception.category, ctx.exception.detail), (category, detail))
+                self.assertTrue(ctx.exception.calls)
+                self.assertEqual(stdout.getvalue(), '')
+                self.assertIs(vm.scope, vm.global_scope)
+                self.assertEqual((vm.call_stack, vm.return_types), ([], []))
+                vm.run(parse('fn ok() -> int { return seen[0]; } print(ok());'))
+                self.assertEqual(stdout.getvalue(), '7\n')
+
     def expect_error(self, code: str, category: str, detail: str | None = None):
         with self.assertRaises(ZbyRuntimeError) as cm:
             execute(code)
@@ -140,6 +241,70 @@ class RuntimeErrors(unittest.TestCase):
                 error = self.expect_error(source, 'TypeError')
                 self.assertEqual(error.expected_type, 'string 或数组')
                 self.assertEqual(error.actual_type, actual)
+
+    def test_builtin_type_errors_carry_type_fields(self):
+        for source, expected, actual in (
+            ('push(1, 2);', '数组', 'int'),
+            ('pop(1);', '数组', 'int'),
+            ('clone(1);', '数组或结构体', 'int'),
+            ('let a: int[] = []; to_int(a);', 'int 或 float 或 string', 'int[]'),
+            ('let a: int[] = []; to_float(a);', 'int 或 float 或 string', 'int[]'),
+            ('let a: int[] = []; to_string(a);', 'int 或 float 或 string 或 bool', 'int[]'),
+            ('print(print());', '基本类型或数组或结构体', 'void'),
+        ):
+            with self.subTest(source=source):
+                error = self.expect_error(source, 'TypeError')
+                self.assertEqual((error.expected_type, error.actual_type), (expected, actual))
+
+    def test_operator_and_access_type_errors_carry_type_fields(self):
+        for source, expected, actual in (
+            ('print(-true);', 'int 或 float', 'bool'),
+            ('print(1 + 2.0);', '同类型的 int 或 float 或 string', 'int 与 float'),
+            ('print(true + false);', 'int 或 float 或 string', 'bool'),
+            ('print([1] == [2]);', 'int 或 float 或 string 或 bool', 'int[]'),
+            ('print("a" < "b");', 'int 或 float', 'string'),
+            ('print(1.0 % 2.0);', 'int', 'float'),
+            ('print("a" % "b");', 'int', 'string'),
+            ('print(1.field);', '结构体', 'int'),
+            ('let a: int = 1; a.field = 2;', '结构体', 'int'),
+            ('let a: int = 1; a[0] = 2;', '数组', 'int'),
+            ('let a: string = "x"; a[0] = "y";', '数组', 'string'),
+            ('let a: int = 1; a();', '函数', 'int'),
+            ('print([[1]]);', '基本类型或结构体', 'int[]'),
+        ):
+            with self.subTest(source=source):
+                error = self.expect_error(source, 'TypeError')
+                self.assertEqual((error.expected_type, error.actual_type), (expected, actual))
+
+    def test_return_type_errors_carry_type_fields_when_value_is_known(self):
+        for source, expected, actual in (
+            ('fn f() -> void { return 1; } f();', 'void', 'int'),
+            ('fn f() -> int { return; } f();', 'int', 'void'),
+            ('fn f() -> void { return print(); } f();', None, 'void'),
+        ):
+            with self.subTest(source=source):
+                error = self.expect_error(source, 'TypeError')
+                self.assertEqual((error.expected_type, error.actual_type), (expected, actual))
+
+    def test_untyped_empty_array_does_not_invent_type_fields(self):
+        for name in ('to_int', 'to_float', 'to_string'):
+            with self.subTest(name=name):
+                error = self.expect_error(f'{name}([]);', 'TypeError', '空数组 [] 必须有明确的数组类型上下文')
+                self.assertIsNone(error.expected_type)
+                self.assertIsNone(error.actual_type)
+
+    def test_invalid_void_annotations_carry_type_fields(self):
+        span = Span(Position(0, 1, 1), Position(4, 1, 5))
+        for is_array, allow_void, expected, actual in (
+            (False, False, '非 void 类型', 'void'),
+            (True, True, '有效的一维数组类型', 'void[]'),
+        ):
+            with self.subTest(is_array=is_array):
+                with self.assertRaises(ZbyRuntimeError) as ctx:
+                    Interpreter().check_type_ref(A.TypeRef('void', is_array, span), allow_void=allow_void)
+                error = ctx.exception
+                self.assertEqual(error.category, 'TypeError')
+                self.assertEqual((error.expected_type, error.actual_type), (expected, actual))
 
     def test_bool_not_int(self):
         self.expect_error('print(true + 1);', 'TypeError')
@@ -237,6 +402,8 @@ class RuntimeErrors(unittest.TestCase):
                 self.assertNotIsInstance(error, PrototypeLimitError)
                 self.assertEqual(error.category, 'TypeError')
                 self.assertEqual(error.detail, '函数只能通过标识符直接调用')
+                self.assertIsNone(error.expected_type)
+                self.assertIsNone(error.actual_type)
                 self.assertEqual((error.filename, error.line, error.column), ('manual.zby', 1, 1))
                 self.assertEqual((error.end_line, error.end_column), (1, 8))
                 self.assertEqual(output.getvalue(), '')

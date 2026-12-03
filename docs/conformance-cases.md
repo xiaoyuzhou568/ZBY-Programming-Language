@@ -1,4 +1,4 @@
-# ZBY V0.2 规范一致性测试清单（设计稿）
+# ZBY V0.2 规范一致性测试清单
 
 > 以下记录预期行为。DD-079 用例对应 `tests/test_parser.py`、`tests/grammar_cases.json` 和 `tests/test_e2e_cli.py`。
 > 每条用例应检查退出码、stdout、stderr 和相应的错误类别；规范未冻结的字节级细节不应伪造黄金输出。
@@ -15,22 +15,26 @@
 | PAR-04 | DD-047 | `a = b = 5;` | 赋值不能构成表达式，语法失败 |
 | PAR-05 | DD-076 | `make().age = 1;` | 非法直接赋值目标 |
 | PAR-06 | DD-067 | `print("Start"); break;` | 执行前结构性错误，stdout 为空 |
+| PAR-07 | 冻结 §24 | 分别在形参、实参、数组元素、结构体初始化字段列表末尾附加逗号 | 默认 Parser 拒绝；CLI 报 `SyntaxError`，执行前终止 |
 | NUM-01 | DD-016 | `999999999999999999999 + 1` | 任意精度结果准确 |
 | NUM-02 | DD-049 | `int_div(-7, 3)` 与 `-7 % 3` | -3 与 2 |
 | NUM-03 | DD-072 | `9007199254740993 / 1` | 有限 float 值 `9007199254740992.0` |
 | NUM-04 | DD-072 | 两个相同的超大整数相除 | `1.0`（不得先将两个操作数转 float） |
 | NUM-05 | DD-050 | `1.0 / 0.0` | ZeroDivisionError，退出码1 |
 | NUM-06 | DD-073 | `to_float("3")`, `to_float("-0")` | 3.0 与负零 |
-| NUM-07 | DD-073 | `to_float("03")` 与 `to_float("1e309")` | 格式错误与数值范围错误分类不同 |
+| NUM-07 | DD-073 | `to_float("03")` 与 `to_float("1e309")` | 两次执行均失败，诊断原因分别为非法数字文本和超出有限 binary64 范围 |
 | ARR-01 | DD-058 | `let xs: int[] = [];` | 合法，数组长度0 |
 | ARR-02 | DD-058 | `print([]);` | 无法确定元素类型，拒绝 |
 | ARR-03 | DD-060 | `push(a, 4); pop(a);` | 就地添加、移除并返回元素 |
 | ARR-04 | DD-059 | `a[-1]` / `a[len(a)]` | IndexError |
 | ARR-05 | DD-025/062 | 克隆含两个共享子数组字段的结构体 | 副本内共享保留，源对象独立 |
 | ARR-06 | DD-047 | 下标越界时 RHS 有副作用 | RHS 不执行 |
+| ARR-07 | DD-058、冻结 §24 | 用 `[]` 初始化或更新数组字段及变量；单独执行 `len([]);`、`push([], 1);` | 明确类型的上下文成功；缺少上下文时报 `TypeError` |
 | STR-01 | DD-029/061 | 命名字段乱序构造结构体 | 合法，语义由字段名决定 |
 | STR-02 | DD-077 | 结构体引用尚未注册的字段类型 | 定义注册失败 |
 | STR-03 | DD-077/038 | 两函数签名合法，相互递归，最后调用 | 支持相互递归 |
+| STR-04 | DD-061、冻结 §24 | `struct Empty {}`；定义含 `value: int` 的 `S` 后构造 `S {}` | 空定义是 `SyntaxError`；空初始化因缺少字段在执行时报告 `ValueError` |
+| STR-05 | DD-061/079、冻结 §24 | 结构体包含 `len: int[]`，使用 `len(record.len)` | 字段成功读取，内置调用返回其数组长度 |
 | CALL-01 | DD-065 | 错误参数数量 + 有副作用实参 | 实参全部不执行 |
 | CALL-02 | DD-065 | 第一个参数类型不匹配，第二个含打印副作用 | 第二个实参不执行 |
 | CALL-03 | DD-026 | 形参重绑定数组 vs 修改元素 | 重绑定不改外部绑定，修改元素影响共享对象 |
@@ -38,18 +42,30 @@
 | CALL-05 | DD-079/028 | 按合法返回类型分别读取 `get_student().name`、`get_student()[0]`、`get_student()[0].name` | 读取字段、数组元素及元素字段，原有类型与下标检查生效 |
 | CALL-06 | DD-079/044 | 在 `print("before");` 后使用 `student.name()`、`function_name()()`、`(function_name)(10)` 或 `get_student().method()` | 作为表达式或独立语句均报告 `SyntaxError`，退出码1，stdout 为空 |
 | CALL-07 | DD-079/038 | 已注册 `calculate` 后以裸函数名初始化变量、重新赋值或传参 | 求值时报 `NameError`，退出码1，保留错误前已完成的输出 |
+| CALL-08 | DD-065/079、冻结 §24 | 调用无形参用户函数 `zero()`、`print()`；调用 `len()` 或省略必需用户实参 | 前两项成功，后两项在求值前报告 `ArgumentError` |
 | CTRL-01 | DD-040/041 | `for` 中 `continue` | 仍执行更新步骤 |
 | CTRL-02 | DD-043 | `false and (1 / 0 > 0.0)` | false；右侧不执行 |
 | CTRL-03 | DD-035 | 非 void 函数无 return 执行至末尾 | 运行时错误 |
+| CTRL-04 | DD-040/048/076、冻结 §24 | 使用 `record.len[0] = record.len[0] + 1` 更新 `for`；单独解析四种赋值简写 | 复合目标正常更新；简写语法拒绝 |
 | IO-01 | DD-063/074 | `print(42, true);` | UTF-8 bytes `42 true\n` |
 | IO-02 | DD-074 | `print(-0.0);` | UTF-8 bytes `-0.0\n` |
 | IO-03 | DD-074 | 数组 / 结构体 / 中文字符串格式化 | 固定递归格式；完整 golden bytes 待冻结 |
 | IO-04 | DD-064 | `input()` 读取空行与 EOF | 分别返回空串、抛输入错误 |
 | IO-05 | DD-066 | `input()` 读取含非法 UTF-8 的 stdin，如 `b"\xff\n"`、`b"Ada\xff\n"` 或 `b"\xe4"` | 退出码 1，stderr 在调用处报告 `InputError` 和「标准输入不是有效的 UTF-8」。stdout 保留已输出的提示，程序停止，stderr 无宿主异常名称或 Python traceback |
+| IO-06 | DD-074、冻结 §24 | 打印 `1.0`、`-0.0`、`0.1`、`1.0000000000000002` | 保留浮点特征和最短可回读的十进制文本 |
+| IO-07 | DD-064/066/074 | 一次性和分批送入 `b"Ada\n\xff\n"`，程序分两次读取 | 第一行完整返回，第二次调用报告 `InputError` 并保留两次提示。交互时提示先于父进程写入对应行可见 |
+| IO-08 | DD-069/074 | 在 `PYTHONIOENCODING=ascii:strict` 下运行解释器、Lexer、Parser 的中文源码示例 | stdout 为完整 UTF-8 输出，Parser `--show-ast` 可解析，stderr 为空 |
 | ERR-01 | DD-044/069 | 首次成功打印后发生除零 | stdout 保留已打印内容，stderr 报错，退出1 |
 | ERR-02 | DD-068/078 | 函数嵌套中触发类型错误 | 显示 ZBY 级调用路径及源码定位 |
-| ERR-03 | DD-071 | 递归超过设置的深度上限 | ResourceError，退出1 |
+| ERR-03 | DD-071 | 用 `--max-call-depth 4` 运行无限递归 | `ResourceError`，原因为调用深度超限，保留 ZBY 调用路径，退出码1 |
 | ERR-04 | DD-078 | 分别执行 `len(1);` 和 `print(1[0]);` | 退出码 1，stdout 为空。stderr 分别在第 1 行第 5 列和第 1 行第 7 列报告 `TypeError`，期望类型为 `string 或数组`，实际类型为 `int`，无 Python traceback |
+| ERR-05 | DD-058/078 | `push(1, 2);`、`let a: int[] = []; to_int(a);`、`to_int([]);` | 前两项分别报告期望数组和期望数值或字符串类型，并给出实际类型。最后一项先报空数组缺少类型上下文，无具体数组类型字段 |
+| ERR-06 | DD-066/067/071 | 文件含深层分组或过长的顶层表达式，或高配置深度的无限函数递归耗尽宿主资源 | 退出码1，stderr 报 `ResourceError`，无宿主调用栈。函数内耗尽递归资源时，原因与配置深度超限区分并保留 ZBY 调用路径 |
+| ERR-07 | DD-042/044/076、冻结 §24 | 赋值右侧先删除已定位的数组元素，再返回错误类型或触发除零 | 已执行的副作用保留，分别报告 `TypeError`、`ZeroDivisionError`，两项均先于下标复查 |
+| ERR-08 | DD-066/078、冻结 §24 | `len(1);` | 源码位置后使用 `TypeError:` 诊断类别，不显示数字编号，保留结构化类型字段 |
+| ERR-09 | DD-069 | stdout 读取端关闭，运行输出程序或调试命令 | 退出码1，stderr 报 `InputError` 和「无法写入标准输出」，无宿主刷新异常 |
+| ERR-10 | DD-066/078 | 词法错误详情中包含 ESC、NUL、BEL 或 DEL | 完整 stderr 中的这些字符均以 `\uXXXX` 表示，错误类别和源码位置保留 |
+| ERR-11 | DD-044/062/071 | 深层结构体导致打印或克隆递归资源耗尽 | `ResourceError`，无部分输出。克隆失败后源对象保持完整，目标未绑定 |
 
 ## 验收方法
 

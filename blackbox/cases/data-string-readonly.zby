@@ -1,0 +1,2 @@
+let s: string = "abc";
+s[0] = "x";

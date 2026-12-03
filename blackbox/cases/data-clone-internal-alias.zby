@@ -1,0 +1,6 @@
+struct Pair { left: int[]; right: int[]; }
+let a: int[] = [1];
+let pair: Pair = Pair { left: a, right: a };
+let copy: Pair = clone(pair);
+copy.left[0] = 8;
+print(pair.right[0], copy.right[0]);

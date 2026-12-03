@@ -1,0 +1,8 @@
+let size: int = to_int(input());
+let i: int = 0;
+let total: int = 0;
+while (i < size) {
+    total = total + (i * i) % 97;
+    i = i + 1;
+}
+print(total);

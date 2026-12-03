@@ -1,0 +1,2 @@
+fn calculate() -> int { return 4; }
+print(calculate);

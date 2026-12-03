@@ -1,0 +1,4 @@
+fn empty() -> int[] { return []; }
+let a: int[] = [1];
+a = empty();
+print(a);

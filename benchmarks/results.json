@@ -1,0 +1,148 @@
+{
+  "environment": {
+    "measured_at": "2026-12-03T11:04:33+08:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "architecture": "AMD64",
+    "logical_cpus": 28,
+    "python": "3.13.3",
+    "implementation": "CPython"
+  },
+  "method": {
+    "clock": "perf_counter_ns",
+    "includes_process_startup": true,
+    "warmups": 2,
+    "rounds": 7,
+    "alternating_order": true
+  },
+  "cases": {
+    "arithmetic": {
+      "input": 10000,
+      "stdout": "479772\n",
+      "commands": {
+        "zby": [
+          "-m",
+          "zby",
+          "benchmarks/arithmetic.zby"
+        ],
+        "python": [
+          "benchmarks/python_baseline.py",
+          "arithmetic"
+        ]
+      },
+      "measurements": {
+        "zby": {
+          "elapsed_ns": [
+            203238400,
+            201155800,
+            200097100,
+            204864700,
+            205516700,
+            205924200,
+            204003300
+          ],
+          "median_ms": 204.0033,
+          "mean_ms": 203.5428857142857
+        },
+        "python": {
+          "elapsed_ns": [
+            29701800,
+            29131200,
+            28212000,
+            27264000,
+            28945500,
+            27783500,
+            28305100
+          ],
+          "median_ms": 28.3051,
+          "mean_ms": 28.477585714285713
+        }
+      }
+    },
+    "arrays": {
+      "input": 3000,
+      "stdout": "170958 3000\n",
+      "commands": {
+        "zby": [
+          "-m",
+          "zby",
+          "benchmarks/arrays.zby"
+        ],
+        "python": [
+          "benchmarks/python_baseline.py",
+          "arrays"
+        ]
+      },
+      "measurements": {
+        "zby": {
+          "elapsed_ns": [
+            183670800,
+            180743200,
+            180112200,
+            185623100,
+            182523000,
+            182819600,
+            185979400
+          ],
+          "median_ms": 182.8196,
+          "mean_ms": 183.06732857142856
+        },
+        "python": {
+          "elapsed_ns": [
+            28386600,
+            30007700,
+            28315100,
+            29462300,
+            30692400,
+            29136700,
+            30364800
+          ],
+          "median_ms": 29.4623,
+          "mean_ms": 29.4808
+        }
+      }
+    },
+    "calls": {
+      "input": 6000,
+      "stdout": "36030000\n",
+      "commands": {
+        "zby": [
+          "-m",
+          "zby",
+          "benchmarks/calls.zby"
+        ],
+        "python": [
+          "benchmarks/python_baseline.py",
+          "calls"
+        ]
+      },
+      "measurements": {
+        "zby": {
+          "elapsed_ns": [
+            213657600,
+            216869700,
+            217839100,
+            219322400,
+            218450100,
+            218691300,
+            214810800
+          ],
+          "median_ms": 217.8391,
+          "mean_ms": 217.09157142857143
+        },
+        "python": {
+          "elapsed_ns": [
+            28571800,
+            28515400,
+            28440500,
+            27700700,
+            28795600,
+            29315200,
+            28098500
+          ],
+          "median_ms": 28.5154,
+          "mean_ms": 28.4911
+        }
+      }
+    }
+  }
+}
