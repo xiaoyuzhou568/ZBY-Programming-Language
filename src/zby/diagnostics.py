@@ -10,6 +10,14 @@ from .errors import LexError
 from .parser_errors import ZbySyntaxError
 
 
+def escape_control_characters(text: str) -> str:
+    """Keep control characters from entering terminal diagnostics as raw text."""
+    return "".join(
+        f"\\u{ord(char):04X}" if unicodedata.category(char) == "Cc" else char
+        for char in text
+    )
+
+
 def _display_parts(text: str) -> tuple[str, list[int]]:
     """Return display text plus visual offsets for each Unicode code point.
 
@@ -59,7 +67,7 @@ def render_diagnostic(error: LexError | ZbySyntaxError | Exception,
     detail = getattr(error, "detail", None)
     if detail is None:
         detail = getattr(error, "reason", str(error))
-    lines = [f"{filename}:{line}:{column}: {category}: {detail}"]
+    lines = [escape_control_characters(f"{filename}:{line}:{column}: {category}: {detail}")]
     if source is not None and isinstance(line, int) and isinstance(column, int):
         # split('\n') is intentional: Unicode U+2028 is not a ZBY source newline.
         source_lines = source.removeprefix("\ufeff").split("\n")
@@ -82,7 +90,9 @@ def render_diagnostic(error: LexError | ZbySyntaxError | Exception,
     expected = getattr(error, "expected_type", None)
     actual = getattr(error, "actual_type", None)
     if expected is not None and actual is not None:
-        lines.extend([f"期望类型：{expected}", f"实际类型：{actual}"])
+        lines.extend(escape_control_characters(f"{label}：{value}") for label, value in (
+            ("期望类型", expected), ("实际类型", actual),
+        ))
     calls = getattr(error, "calls", ())
     if calls:
         count = len(calls)
@@ -93,7 +103,7 @@ def render_diagnostic(error: LexError | ZbySyntaxError | Exception,
         else:
             entries = list(calls)
         lines.append("ZBY 调用路径（外层 → 内层）：")
-        lines.extend(f"  {entry}" for entry in entries)
+        lines.extend(f"  {escape_control_characters(entry)}" for entry in entries)
     return "\n".join(lines)
 
 

@@ -5,13 +5,14 @@ resolve names/types, or decide still-open syntax policy (see ParserOptions).
 """
 from __future__ import annotations
 
-import argparse
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 import sys
 
 from . import ast_nodes as A
+from .cli import CliArgumentParser, configure_output, stdout_error
+from .diagnostics import escape_control_characters
 from .errors import LexError
 from .lexer import tokenize, tokenize_file
 from .parser_errors import ZbyParseResourceError, ZbySyntaxError
@@ -463,7 +464,8 @@ def parse_file(path: str | Path, options: ParserOptions | None = None) -> A.Prog
 
 
 def main(argv: list[str] | None = None) -> int:
-    argparser = argparse.ArgumentParser(description="将 ZBY 源码解析为 AST（不执行程序）")
+    configure_output()
+    argparser = CliArgumentParser(description="将 ZBY 源码解析为 AST（不执行程序）")
     argparser.add_argument("source", help=".zby 源文件")
     argparser.add_argument("--show-ast", action="store_true", help="输出完整 AST JSON")
     argparser.add_argument("--experimental-trailing-commas", action="store_true",
@@ -473,10 +475,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         ast = parse_file(args.source, options)
     except (LexError, ZbySyntaxError, ZbyParseResourceError) as exc:
-        print(exc, file=sys.stderr)
+        print(escape_control_characters(str(exc)), file=sys.stderr)
         return 1
     except OSError as exc:
-        print(f"{args.source}: InputError: {exc.strerror or exc}", file=sys.stderr)
+        print(escape_control_characters(f"{args.source}: InputError: {exc.strerror or exc}"),
+              file=sys.stderr)
         return 1
     if args.show_ast:
         try:
@@ -486,11 +489,15 @@ def main(argv: list[str] | None = None) -> int:
             error = ZbyParseResourceError(
                 args.source, start.line, start.column, "AST 输出耗尽解释器递归资源",
             )
-            print(error, file=sys.stderr)
+            print(escape_control_characters(str(error)), file=sys.stderr)
             return 1
-        print(output)
     else:
-        print(f"语法检查通过：{len(ast.items)} 个顶层节点（未执行程序）")
+        output = f"语法检查通过：{len(ast.items)} 个顶层节点（未执行程序）"
+    try:
+        print(output)
+        sys.stdout.flush()
+    except OSError:
+        return stdout_error(args.source)
     return 0
 
 

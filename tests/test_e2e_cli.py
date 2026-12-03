@@ -1,11 +1,14 @@
 """Run the real Python CLI as a separate process and check byte-level outputs."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
+from queue import Queue
 import subprocess
 import sys
 import tempfile
+from threading import Thread
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,10 +25,11 @@ class InterpreterBlackBoxTests(unittest.TestCase):
     def invoke(self, path: Path, *, input_bytes: bytes = b"", extra_args: tuple[str, ...] = ()) -> subprocess.CompletedProcess[bytes]:
         return self.run_cli("zby.interpreter", *extra_args, str(path), input_bytes=input_bytes)
 
-    def run_cli(self, module: str, *args: str, input_bytes: bytes = b"") -> subprocess.CompletedProcess[bytes]:
+    def run_cli(self, module: str, *args: str, input_bytes: bytes = b"",
+                env: dict[str, str] = ENV) -> subprocess.CompletedProcess[bytes]:
         return subprocess.run(
             [sys.executable, "-m", module, *args],
-            cwd=ROOT, env=ENV, input=input_bytes,
+            cwd=ROOT, env=env, input=input_bytes,
             capture_output=True, timeout=10, check=False,
         )
 
@@ -106,6 +110,127 @@ class InterpreterBlackBoxTests(unittest.TestCase):
         self.assertIn("1 | let value: string = input();", stderr)
         self.assertNotIn("Traceback", stderr)
         self.assertNotIn("UnicodeDecodeError", stderr)
+
+    def test_input_only_decodes_the_line_it_consumes(self):
+        result = self.execute('print(input());', input_bytes=b"Ada\n\xff\n")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"Ada\n", b""))
+
+    def test_invalid_later_line_is_reported_at_second_input_with_either_delivery(self):
+        source = 'print(input("first> "));\nprint(input("second> "));\nprint("after");'
+        with tempfile.TemporaryDirectory(prefix="zby-e2e-") as tmp:
+            path = Path(tmp) / "main.zby"
+            path.write_bytes(source.encode())
+            args = [sys.executable, "-m", "zby", str(path)]
+            bulk = self.run_cli("zby", str(path), input_bytes=b"Ada\n\xff\n")
+            messages: Queue[bytes] = Queue()
+            with subprocess.Popen(
+                args, cwd=ROOT, env=ENV, stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            ) as child:
+                assert child.stdin and child.stdout
+                stdin, stdout = child.stdin, child.stdout
+
+                def read_prompts():
+                    messages.put(stdout.read(len(b"first> ")))
+                    messages.put(stdout.read(len(b"Ada\nsecond> ")))
+
+                reader = Thread(target=read_prompts, daemon=True)
+                reader.start()
+                try:
+                    first = messages.get(timeout=5)
+                    self.assertEqual(first, b"first> ")
+                    stdin.write(b"Ada\n")
+                    stdin.flush()
+                    second = messages.get(timeout=5)
+                    self.assertEqual(second, b"Ada\nsecond> ")
+                    reader.join(timeout=5)
+                    tail, stderr = child.communicate(b"\xff\n", timeout=5)
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+                        child.wait(timeout=5)
+                    reader.join(timeout=5)
+            self.assertEqual((child.returncode, first + second + tail, stderr),
+                             (bulk.returncode, bulk.stdout, bulk.stderr))
+            self.assertEqual((bulk.returncode, bulk.stdout), (1, b"first> Ada\nsecond> "))
+            self.assertIn("main.zby:2:7: InputError: 标准输入不是有效的 UTF-8", bulk.stderr.decode())
+            self.assertNotIn(b"Traceback", bulk.stderr)
+            self.assertNotIn(b"UnicodeDecodeError", bulk.stderr)
+
+    def test_all_cli_entries_emit_utf8_with_ascii_host_encoding(self):
+        with tempfile.TemporaryDirectory(prefix="zby-e2e-") as tmp:
+            path = Path(tmp) / "main.zby"
+            path.write_text('print("中文");', encoding="utf-8")
+            env = dict(ENV, PYTHONIOENCODING="ascii:strict")
+            for module, options in (("zby", ()), ("zby.lexer", ()), ("zby.parser", ("--show-ast",))):
+                with self.subTest(module=module):
+                    result = self.run_cli(module, *options, str(path), env=env)
+                    self.assertEqual((result.returncode, result.stderr), (0, b""))
+                    stdout = result.stdout.decode("utf-8")
+                    if module == "zby.lexer":
+                        self.assertEqual(
+                            [line.split(maxsplit=1)[-1] for line in stdout.splitlines()],
+                            ["IDENTIFIER     'print'", "SYMBOL         '('",
+                             "STRING_LITERAL '\"中文\"'  value='中文'", "SYMBOL         ')'",
+                             "SYMBOL         ';'", "EOF            ''"],
+                        )
+                    elif module == "zby.parser":
+                        call, = json.loads(stdout)["items"]
+                        self.assertEqual(call["call"]["callee"]["name"], "print")
+                        self.assertEqual(call["call"]["arguments"][0]["value"], "中文")
+                    else:
+                        self.assertEqual(stdout, "中文\n")
+
+    def test_closed_stdout_pipe_reports_single_zby_error(self):
+        with tempfile.TemporaryDirectory(prefix="zby-e2e-") as tmp:
+            path = Path(tmp) / "main.zby"
+            for module, source in (
+                ("zby", 'print("hello");'),
+                ("zby", 'input("hello");'),
+                ("zby.lexer", 'print("hello");'),
+                ("zby.parser", 'print("hello");'),
+            ):
+                with self.subTest(module=module, source=source):
+                    path.write_text(source, encoding="utf-8")
+                    result = self.run_cli_with_closed_stdout(module, str(path))
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertEqual(result.stderr.decode("utf-8").splitlines(),
+                                     [f"{path}: InputError: 无法写入标准输出"])
+
+    def run_cli_with_closed_stdout(self, module: str, *args: str) -> subprocess.CompletedProcess[bytes]:
+        read_end, write_end = os.pipe()
+        os.close(read_end)
+        try:
+            return subprocess.run(
+                [sys.executable, "-m", module, *args], cwd=ROOT, env=ENV,
+                stdin=subprocess.DEVNULL, stdout=write_end, stderr=subprocess.PIPE,
+                timeout=5,
+            )
+        finally:
+            os.close(write_end)
+
+    def test_help_with_closed_stdout_reports_zby_error(self):
+        for module in ("zby", "zby.lexer", "zby.parser"):
+            with self.subTest(module=module):
+                result = self.run_cli_with_closed_stdout(module, "--help")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                line, = result.stderr.decode("utf-8").splitlines()
+                self.assertTrue(line.endswith(": InputError: 无法写入标准输出"), line)
+
+    def test_diagnostics_escape_control_characters_in_the_complete_stderr(self):
+        for control in (0x1B, 0x00, 0x07, 0x7F):
+            source = b'print("' + bytes([0x5C, control]) + b'");'
+            with self.subTest(control=control), tempfile.TemporaryDirectory(prefix="zby-e2e-") as tmp:
+                path = Path(tmp) / "main.zby"
+                path.write_bytes(source)
+                for module in ("zby", "zby.lexer", "zby.parser"):
+                    with self.subTest(module=module):
+                        result = self.run_cli(module, str(path))
+                        self.assertEqual((result.returncode, result.stdout), (1, b""))
+                        self.assertIn(b":1:8: LexError:", result.stderr)
+                        self.assertIn(f"\\u{control:04X}".encode(), result.stderr)
+                        self.assertNotIn(bytes([control]), result.stderr)
+                        self.assertNotIn(b"Traceback", result.stderr)
 
     def test_empty_input_eof_is_error(self):
         result = self.execute('print("before");\ninput();', input_bytes=b"")

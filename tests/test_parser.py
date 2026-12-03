@@ -302,8 +302,10 @@ class TestStructuralChecks(unittest.TestCase):
             self.assertIn('语法检查通过',sink.getvalue())
             bad = Path(d)/'bad.zby'
             bad.write_text('return;',encoding='utf8')
-            with contextlib.redirect_stderr(io.StringIO()):
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors):
                 self.assertEqual(main([str(bad)]),1)
+            self.assertIn(":1:1: SyntaxError: return 只能在函数内部出现", errors.getvalue())
 
 
 class TestGrammarAuditCorpus(unittest.TestCase):
@@ -320,8 +322,13 @@ class TestGrammarAuditCorpus(unittest.TestCase):
                     p = parse(source)
                     self.assertIsInstance(p,A.Program)
                 elif category in ('reject','structural-reject'):
-                    with self.assertRaises((LexError,ZbySyntaxError)):
+                    error = LexError if item.get('error') == 'LexError' else ZbySyntaxError
+                    with self.assertRaises(error) as ctx:
                         parse(source)
+                    if 'position' in item:
+                        self.assertEqual([ctx.exception.line, ctx.exception.column], item['position'])
+                    if category == 'structural-reject':
+                        self.assertIn('只能', ctx.exception.reason)
                 else:
                     self.fail('Unknown grammar case type')
 

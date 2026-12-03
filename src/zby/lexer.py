@@ -8,11 +8,12 @@ range check belongs to runtime evaluation, not to this lexer.
 """
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 import sys
 from typing import Final
 
+from .cli import CliArgumentParser, configure_output, stdout_error
+from .diagnostics import escape_control_characters
 from .errors import LexError
 from .tokens import Position, Span, Token, TokenKind
 
@@ -256,20 +257,26 @@ def tokenize_file(path: str | Path) -> list[Token]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    argparser = argparse.ArgumentParser(description="显示 ZBY Lexer Token（不会执行程序）")
+    configure_output()
+    argparser = CliArgumentParser(description="显示 ZBY Lexer Token（不会执行程序）")
     argparser.add_argument("source", help="要进行词法分析的 .zby 文件")
     args = argparser.parse_args(argv)
     try:
         toks = tokenize_file(args.source)
     except LexError as err:
-        print(err, file=sys.stderr)
+        print(escape_control_characters(str(err)), file=sys.stderr)
         return 1
     except OSError as err:
-        print(f"{args.source}: InputError: {err.strerror or err}", file=sys.stderr)
+        print(escape_control_characters(f"{args.source}: InputError: {err.strerror or err}"),
+              file=sys.stderr)
         return 1
-    for tok in toks:
-        extra = "" if tok.value is None else f"  value={tok.value!r}"
-        print(f"{tok.line:>3}:{tok.column:<3} {tok.kind.value:<14} {tok.lexeme!r}{extra}")
+    try:
+        for tok in toks:
+            extra = "" if tok.value is None else f"  value={tok.value!r}"
+            print(f"{tok.line:>3}:{tok.column:<3} {tok.kind.value:<14} {tok.lexeme!r}{extra}")
+        sys.stdout.flush()
+    except OSError:
+        return stdout_error(args.source)
     return 0
 
 

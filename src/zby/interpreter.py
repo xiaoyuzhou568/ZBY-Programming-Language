@@ -5,18 +5,18 @@ traceback or implicit conversion is part of ZBY semantics.
 """
 from __future__ import annotations
 
-import argparse
 from dataclasses import dataclass, field
 from fractions import Fraction
 import math
 from pathlib import Path
 import re
 import sys
-from typing import NoReturn, TextIO
+from typing import BinaryIO, NoReturn, TextIO
 
 from . import ast_nodes as A
+from .cli import CliArgumentParser, configure_output, stdout_error
 from .errors import LexError
-from .diagnostics import render_diagnostic, source_for_diagnostic
+from .diagnostics import escape_control_characters, render_diagnostic, source_for_diagnostic
 from .lexer import BUILTIN_NAMES
 from .parser import parse, parse_file
 from .parser_errors import ZbyParseResourceError, ZbySyntaxError
@@ -206,7 +206,7 @@ def printable(value: object, *, nested: bool = False,
 
 class Interpreter:
     def __init__(self, *, filename: str = "<source>",
-                 stdout: TextIO | None = None, stdin: TextIO | None = None,
+                 stdout: TextIO | None = None, stdin: TextIO | BinaryIO | None = None,
                  max_call_depth: int = 128) -> None:
         if max_call_depth < 1:
             raise ValueError("max_call_depth must be positive")
@@ -522,8 +522,12 @@ class Interpreter:
                 self.stdout.flush()
             try:
                 line = self.stdin.readline()
+                if isinstance(line, bytes):
+                    line = line.decode("utf-8")
             except UnicodeDecodeError:
                 self.fail("InputError", "标准输入不是有效的 UTF-8", expr)
+            except OSError as exc:
+                self.fail("InputError", f"无法读取标准输入：{exc.strerror or exc}", expr)
             if line == "":
                 self.fail("InputError", "输入流已结束（EOF）", expr)
             return line[:-2] if line.endswith("\r\n") else line[:-1] if line.endswith("\n") else line
@@ -819,7 +823,7 @@ class Interpreter:
 
 
 def run(source: str, filename: str = "<source>", *,
-        stdout: TextIO | None = None, stdin: TextIO | None = None,
+        stdout: TextIO | None = None, stdin: TextIO | BinaryIO | None = None,
         max_call_depth: int = 128) -> Interpreter:
     # Parsing of the entire program happens before ANY statements are executed.
     program = parse(source, filename)
@@ -829,46 +833,44 @@ def run(source: str, filename: str = "<source>", *,
     return vm
 
 
-class _CliArgumentParser(argparse.ArgumentParser):
+class _CliArgumentParser(CliArgumentParser):
     def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
         # argparse uses 2 for usage errors; ZBY uses 1 (DD-069).
         super().exit(1 if status == 2 else status, message)
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_output()
     parser = _CliArgumentParser(description="ZBY V0.2 解释器（开发版本）")
     parser.add_argument("source", type=Path, help="待执行 .zby 源文件")
     parser.add_argument("--max-call-depth", type=int, default=128,
                         help="原型函数调用深度上限，默认128（非正式规范默认值）")
     args = parser.parse_args(argv)
-    # Ensure ZBY's CLI text streams use UTF-8 and LF even on Windows.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(encoding="utf-8", newline="\n")
-            except (OSError, ValueError):
-                pass
-    if hasattr(sys.stdin, "reconfigure"):
-        try:
-            sys.stdin.reconfigure(encoding="utf-8", newline="\n")
-        except (OSError, ValueError):
-            pass
     if args.max_call_depth < 1:
         print("命令行参数错误：--max-call-depth 必须是正整数", file=sys.stderr)
         return 1
+    status = 0
     try:
-        # Use the same decode behavior as the Lexer file entry point.
-        program = parse_file(args.source)
-        vm = Interpreter(filename=str(args.source),
+        try:
+            program = parse_file(args.source)
+        except OSError as exc:
+            diagnostic = f"{args.source}: InputError: {exc.strerror or exc}"
+            print(escape_control_characters(diagnostic), file=sys.stderr)
+            return 1
+        # Reading bytes through LF avoids decoding later lines prefetched by TextIOWrapper.
+        vm = Interpreter(filename=str(args.source), stdin=getattr(sys.stdin, "buffer", sys.stdin),
                          max_call_depth=args.max_call_depth)
         vm.run(program)
     except (LexError, ZbySyntaxError, ZbyParseResourceError, ZbyRuntimeError) as exc:
         print(render_diagnostic(exc, source_for_diagnostic(args.source)), file=sys.stderr)
-        return 1
-    except OSError as exc:
-        print(f"{args.source}: InputError: {exc.strerror or exc}", file=sys.stderr)
-        return 1
-    return 0
+        status = 1
+    except OSError:
+        return stdout_error(args.source)
+    try:
+        sys.stdout.flush()
+    except OSError:
+        return stdout_error(args.source)
+    return status
 
 
 if __name__ == "__main__":

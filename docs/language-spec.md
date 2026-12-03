@@ -151,7 +151,7 @@ let students: Student[] = [s];
 | 名称 | 签名和主要行为 |
 |---|---|
 | `print` | `print(value, ...) -> void`；零个或多个值，以空格分隔，末尾 LF；支持复合类型 |
-| `input` | `input() -> string` 或 `input(prompt: string) -> string`，从 stdin 读取一行。仅移除行尾 LF 或 CRLF，保留普通空格及孤立 CR。空行返回空字符串，EOF 或标准输入解码失败报 `InputError`。提示写入 stdout，读取前刷新，不自动换行 |
+| `input` | `input() -> string` 或 `input(prompt: string) -> string`，从 stdin 读取一行并独立解码为 UTF-8。仅移除行尾 LF 或 CRLF，保留普通空格及孤立 CR。空行返回空字符串，EOF 或当前行解码失败报 `InputError`。提示写入 stdout，读取前刷新，不自动换行 |
 | `len` | `len(T[]) -> int`；`len(string) -> int`，字符串按 Unicode 码点计数 |
 | `push` | `push(T[], T) -> void`，就地追加元素 |
 | `pop` | `pop(T[]) -> T`，移除并返回最后一个元素；空数组报错 |
@@ -168,6 +168,8 @@ let students: Student[] = [s];
 错误分类包括 `LexError`、`SyntaxError`、`NameError`、`TypeError`、`IndexError`、`ZeroDivisionError`、`ValueError`、`ArgumentError`、`InputError`、`ResourceError`。诊断统一提供 ZBY 源文件名、1基行/列位置、错误类别及明确原因；可获得时补充源码标记、期望/实际类型、简化的 ZBY 函数调用栈和有根据的修复提示。
 
 V0.2 沿用错误类别，无额外数字错误编号。词法、语法及结构性错误在执行前报首错，不执行任何顶层语句。运行时按实际执行顺序报告首个错误并立即终止，已完成的副作用不回滚。正常结束退出码0；错误、文件不存在和调用方式错误退出码1。程序文本写 stdout，诊断写 stderr。V0.2 不提供 `try/catch`。
+
+解释器、Lexer 和 Parser 命令的文本输出使用 UTF-8 和 LF。若 stdout 的读取端关闭，写入或刷新失败时向 stderr 报 `InputError`（「无法写入标准输出」），退出码为1。诊断详情中的 C0、DEL 和其他 Unicode 控制字符用转义文本表示。
 
 解释器的 ZBY 函数调用深度可由 `--max-call-depth` 配置，当前默认值为128。达到配置上限时拒绝下一次调用，并报告 `ResourceError`。宿主递归资源可能在达到配置值之前耗尽，也报告 `ResourceError`，原因与调用深度超限区分。函数内发生时保留可用的 ZBY 调用路径。
 

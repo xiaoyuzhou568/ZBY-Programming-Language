@@ -165,6 +165,7 @@
     "id": "S28",
     "source": "struct Empty {} let e: Empty = Empty {};",
     "expected": "reject",
+    "position": [1, 8],
     "note": "V0.2 冻结规则要求结构体定义至少包含一个字段"
   },
   {
@@ -183,30 +184,36 @@
     "id": "X03",
     "source": "let x: int = 012;",
     "expected": "reject",
+    "error": "LexError",
+    "position": [1, 14],
     "note": ""
   },
   {
     "id": "X04",
     "source": "let x: float = .5;",
     "expected": "reject",
+    "error": "LexError",
     "note": ""
   },
   {
     "id": "X05",
     "source": "let x: float = 1.;",
     "expected": "reject",
+    "error": "LexError",
     "note": ""
   },
   {
     "id": "X06",
     "source": "let x: float = 1e;",
     "expected": "reject",
+    "error": "LexError",
     "note": ""
   },
   {
     "id": "X07",
     "source": "let x: int = 1",
     "expected": "reject",
+    "position": [1, 15],
     "note": ""
   },
   {
@@ -249,12 +256,15 @@
     "id": "X14",
     "source": "print(\"bad\\q\");",
     "expected": "reject",
+    "error": "LexError",
+    "position": [1, 11],
     "note": ""
   },
   {
     "id": "X15",
     "source": "print(\"unterminated);",
     "expected": "reject",
+    "error": "LexError",
     "note": ""
   },
   {
@@ -309,6 +319,7 @@
     "id": "X24",
     "source": "let x: int = 0xFF;",
     "expected": "reject",
+    "error": "LexError",
     "note": ""
   },
   {
@@ -339,30 +350,36 @@
     "id": "X29",
     "source": "let 学生: int = 20;",
     "expected": "reject",
+    "error": "LexError",
+    "position": [1, 5],
     "note": "ASCII 标识符限制"
   },
   {
     "id": "C01",
     "source": "break;",
     "expected": "structural-reject",
+    "position": [1, 1],
     "note": ""
   },
   {
     "id": "C02",
     "source": "return;",
     "expected": "structural-reject",
+    "position": [1, 1],
     "note": ""
   },
   {
     "id": "C03",
     "source": "continue;",
     "expected": "structural-reject",
+    "position": [1, 1],
     "note": ""
   },
   {
     "id": "C04",
     "source": "fn f() -> void {break;}",
     "expected": "structural-reject",
+    "position": [1, 17],
     "note": ""
   },
   {
@@ -375,48 +392,64 @@
     "id": "T01",
     "source": "print([]);",
     "expected": "semantic-reject",
+    "error": "TypeError",
+    "position": [1, 7],
     "note": "空数组无预期元素类型"
   },
   {
     "id": "T02",
     "source": "let x: int = 1e3;",
     "expected": "semantic-reject",
+    "error": "TypeError",
+    "position": [1, 14],
     "note": "float 不能隐式赋值 int"
   },
   {
     "id": "T03",
     "source": "print(1 + 2.0);",
     "expected": "semantic-reject",
+    "error": "TypeError",
+    "position": [1, 7],
     "note": "不允许混合数值类型"
   },
   {
     "id": "T04",
     "source": "let x: float = 1e309;",
     "expected": "semantic-reject",
+    "error": "ValueError",
+    "position": [1, 16],
     "note": "有限 binary64 范围错误"
   },
   {
     "id": "T05",
     "source": "fn f() -> int {} f();",
     "expected": "semantic-reject",
+    "error": "ValueError",
+    "position": [1, 1],
     "note": "运行时非void函数缺失return"
   },
   {
     "id": "T06",
     "source": "let x: int = 1; let x: int = 2;",
     "expected": "semantic-reject",
+    "error": "NameError",
+    "position": [1, 17],
     "note": "同作用域重复声明"
   },
   {
     "id": "T07",
     "source": "let print: int = 1;",
     "expected": "semantic-reject",
+    "error": "NameError",
+    "position": [1, 1],
     "note": "内置名称冲突"
   },
   {
     "id": "T08",
     "source": "let a: int[] = []; print(a[-1]);",
     "expected": "semantic-reject",
+    "error": "IndexError",
+    "position": [1, 28],
     "note": "运行时负下标"
   },
   {
@@ -453,6 +486,7 @@
     "id": "X30",
     "source": "print(student.name());",
     "expected": "reject",
+    "position": [1, 19],
     "note": "DD-079：不允许通过字段调用"
   },
   {
@@ -477,12 +511,16 @@
     "id": "T09",
     "source": "fn calculate() -> int { return 10; } let value: int = calculate;",
     "expected": "semantic-reject",
+    "error": "NameError",
+    "position": [1, 55],
     "note": "DD-079：普通变量查找不会取得函数值"
   },
   {
     "id": "T10",
     "source": "fn calculate() -> int { return 10; } print(calculate);",
     "expected": "semantic-reject",
+    "error": "NameError",
+    "position": [1, 44],
     "note": "DD-079：函数名称不能作为值传参"
   }
 ]

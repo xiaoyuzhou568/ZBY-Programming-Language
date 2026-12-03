@@ -1,6 +1,8 @@
 """Integration checks for the Git repository baseline and DD-072."""
 from __future__ import annotations
 
+import io
+import json
 import math
 import os
 from pathlib import Path
@@ -16,6 +18,20 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_grammar_corpus_semantic_rejections(self):
+        cases = json.loads((ROOT / "tests" / "grammar_cases.json").read_text(encoding="utf-8"))
+        for case in cases:
+            if case["expected"] != "semantic-reject":
+                continue
+            with self.subTest(case=case["id"]):
+                stdout = io.StringIO()
+                with self.assertRaises(ZbyRuntimeError) as ctx:
+                    run(case["source"], stdout=stdout)
+                error = ctx.exception
+                self.assertEqual(error.category, case["error"])
+                self.assertEqual([error.line, error.column], case["position"])
+                self.assertEqual(stdout.getvalue(), "")
+
     def test_module_entry_point_executes_source(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "hello.zby"
