@@ -719,6 +719,9 @@ print(n);'''
     def test_scorebook_app_recovers_from_invalid_input(self):
         self.assert_scorebook_transcript("invalid")
 
+    def test_scorebook_app_ranking_extremes_and_deletion_boundaries(self):
+        self.assert_scorebook_transcript("edge")
+
 
 if __name__ == "__main__":
     unittest.main()

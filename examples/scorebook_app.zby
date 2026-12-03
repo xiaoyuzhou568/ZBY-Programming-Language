@@ -5,6 +5,12 @@ struct Student {
     scores: int[];
 }
 
+struct RankEntry {
+    student: Student;
+    total: int;
+    count: int;
+}
+
 fn find_student(students: Student[], id: string) -> int {
     for (let i: int = 0; i < len(students); i = i + 1) {
         if (students[i].id == id) {
@@ -147,10 +153,107 @@ fn list_students(students: Student[]) -> void {
     }
 }
 
+fn remove_student(students: Student[]) -> void {
+    let index: int = select_student(students);
+    if (index < 0) {
+        return;
+    }
+    let removed: Student = students[index];
+    let last: int = len(students) - 1;
+    for (let i: int = index; i < last; i = i + 1) {
+        students[i] = students[i + 1];
+    }
+    pop(students);
+    print("已删除:", removed.id, removed.name, "成绩条数:", len(removed.scores));
+}
+
+fn show_ranking(students: Student[]) -> void {
+    let ranked: RankEntry[] = [];
+    for (let i: int = 0; i < len(students); i = i + 1) {
+        let student: Student = students[i];
+        let count: int = len(student.scores);
+        if (count == 0) {
+            continue;
+        }
+        let entry: RankEntry = RankEntry {
+            student: student, total: sum_scores(student.scores), count: count
+        };
+        let position: int = len(ranked);
+        push(ranked, entry);
+        // 对正分母交叉相乘，精确比较平均分。同分不移动，保持名单顺序。
+        while (position > 0 and entry.total * ranked[position - 1].count
+               > ranked[position - 1].total * entry.count) {
+            ranked[position] = ranked[position - 1];
+            position = position - 1;
+        }
+        ranked[position] = entry;
+    }
+    if (len(ranked) == 0) {
+        print("暂无成绩可排名。");
+        return;
+    }
+    print("平均分排名（名次、学号、姓名、平均分、成绩条数）");
+    let rank: int = 1;
+    for (let i: int = 0; i < len(ranked); i = i + 1) {
+        let entry: RankEntry = ranked[i];
+        if (i > 0 and entry.total * ranked[i - 1].count != ranked[i - 1].total * entry.count) {
+            rank = i + 1;
+        }
+        print(rank, entry.student.id, entry.student.name, entry.total / entry.count, entry.count);
+    }
+    print("未参加排名（暂无成绩）:", len(students) - len(ranked));
+}
+
+fn has_score(scores: int[], target: int) -> bool {
+    for (let i: int = 0; i < len(scores); i = i + 1) {
+        if (scores[i] == target) {
+            return true;
+        }
+    }
+    return false;
+}
+
+fn show_score_holders(students: Student[], score: int) -> void {
+    for (let i: int = 0; i < len(students); i = i + 1) {
+        let student: Student = students[i];
+        if (has_score(student.scores, score)) {
+            print(student.id, student.name);
+        }
+    }
+}
+
+fn show_extremes(students: Student[]) -> void {
+    let found: bool = false;
+    let highest: int = 0;
+    let lowest: int = 100;
+    for (let i: int = 0; i < len(students); i = i + 1) {
+        let scores: int[] = students[i].scores;
+        for (let j: int = 0; j < len(scores); j = j + 1) {
+            let score: int = scores[j];
+            found = true;
+            if (score > highest) {
+                highest = score;
+            }
+            if (score < lowest) {
+                lowest = score;
+            }
+        }
+    }
+    if (not found) {
+        print("暂无成绩可统计最高分和最低分。");
+        return;
+    }
+    print("最高分:", highest);
+    show_score_holders(students, highest);
+    print("最低分:", lowest);
+    show_score_holders(students, lowest);
+}
+
 let students: Student[] = [];
 print("学生成绩管理");
 print("1 新增学生 | 2 修改姓名 | 3 录入成绩 | 4 查询学生");
-print("5 全班统计 | 6 学生名单 | 0 退出");
+print("5 全班统计 | 6 学生名单 | 7 删除学生");
+print("8 平均分排名 | 9 最高分与最低分 | 0 退出");
 while (true) {
     let choice: string = input("请选择: ");
     if (choice == "0") {
@@ -168,6 +271,12 @@ while (true) {
         show_summary(students);
     } else if (choice == "6") {
         list_students(students);
+    } else if (choice == "7") {
+        remove_student(students);
+    } else if (choice == "8") {
+        show_ranking(students);
+    } else if (choice == "9") {
+        show_extremes(students);
     } else {
         print("无效菜单选项。");
     }

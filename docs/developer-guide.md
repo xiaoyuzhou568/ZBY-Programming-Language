@@ -159,10 +159,21 @@ python -m zby.parser examples/parser_demo.zby --show-ast
 
 运行交互应用后，根据菜单输入数字和相应数据。学号唯一，学号和姓名必须非空。成绩必须是 `0` 到 `100` 的十进制整数，不能有空格、正负号或多余的前导零。全班平均分按录入的每条成绩计权。数据保存在本次进程的内存中，以 `0` 正常结束。
 
+| 菜单 | 操作 |
+|---|---|
+| 1、2 | 新增学生或修改姓名 |
+| 3、4 | 录入一条成绩，或查询学生、成绩和个人平均分 |
+| 5、6 | 查看全班学生数、成绩条数和平均分，或列出全体学生 |
+| 7 | 按学号删除学生及其全部成绩，保留其余学生的登记顺序 |
+| 8 | 按个人平均分从高到低排名。同分并列且保留登记顺序，名次如 `1, 1, 3`。无成绩学生不参加排名 |
+| 9 | 查看单条成绩的最高分、最低分及所有对应学生。同一学生拥有多条相同极值时，在每个极值下只列一次 |
+| 0 | 退出 |
+
 ```sh
 zby examples/scorebook_app.zby
 zby examples/scorebook_app.zby < tests/fixtures/scorebook/normal-input.txt
 zby examples/scorebook_app.zby < tests/fixtures/scorebook/invalid-input.txt
+zby examples/scorebook_app.zby < tests/fixtures/scorebook/edge-input.txt
 ```
 
 Windows PowerShell 可以调用 `cmd`，直接重定向 UTF-8 文件字节。
@@ -170,14 +181,16 @@ Windows PowerShell 可以调用 `cmd`，直接重定向 UTF-8 文件字节。
 ```powershell
 cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\normal-input.txt"
 cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\invalid-input.txt"
+cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\edge-input.txt"
 ```
 
-正常演示新增两名学生、修改姓名、录入三项成绩、查看个人平均分 85.0 和班级平均分 90.0。异常演示包含未知选项、空值、重复或不存在的学号、非法成绩等，应用会给出原因，仍可录入合法成绩。
+正常演示新增两名学生、修改姓名、录入三项成绩，输出个人平均分 `85.0`、全班平均分 `90.0`、最高分 `100` 和最低分 `80`。异常演示验证未知选项、空值、重复或不存在的学号、非法成绩和暂无成绩的提示，随后成功录入 `0`。边界演示输出并列名次 `1, 1, 3, 3`，然后删除首项、中间项、末项及最后剩余学生，重新核对统计。三组均退出 `0`，stderr 为空。
 
 | 流程 | 输入 | 完整 stdout |
 |---|---|---|
 | 正常 | [正常演示输入](../tests/fixtures/scorebook/normal-input.txt) | [正常演示输出](../tests/fixtures/scorebook/normal-output.txt) |
 | 异常 | [异常演示输入](../tests/fixtures/scorebook/invalid-input.txt) | [异常演示输出](../tests/fixtures/scorebook/invalid-output.txt) |
+| 边界 | [边界演示输入](../tests/fixtures/scorebook/edge-input.txt) | [边界演示输出](../tests/fixtures/scorebook/edge-output.txt) |
 
 ## 14. 项目目录与测试方法
 
@@ -185,9 +198,19 @@ cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\invalid-input.
 - [tests](../tests/) 包含单元测试、语法案例和真实 CLI 测试。
 - [examples](../examples/) 包含示例程序及预期报错示例。
 - [benchmarks](../benchmarks/) 包含三类性能实验、运行脚本和实测结果。
+- [blackbox](../blackbox/) 包含独立用例和规范追踪矩阵。
 
 在仓库根目录完成安装后运行全部测试。
 
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+也可直接从仓库运行独立的黑盒验收，无需安装额外依赖。
+
+```text
+python blackbox/run.py
+python blackbox/run.py --report blackbox-report.json
+```
+
+78 个案例按词法、语法、类型、函数、控制流、复合数据、内置函数、数值、输入输出及 CLI 和资源分类。运行器启动真实 CLI，核对退出码、完整 stdout、stderr 及源码诊断位置，并按分类生成汇总。[规则与用例追踪表](../blackbox/README.md#规范追踪矩阵)
