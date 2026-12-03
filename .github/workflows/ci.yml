@@ -25,3 +25,7 @@ jobs:
           PYTHONPATH: src
           PYTHONIOENCODING: utf-8
         run: python -m unittest discover -s tests -q
+      - name: Run independent CLI blackbox suite
+        run: python blackbox/run.py
+        env:
+          PYTHONIOENCODING: utf-8
