@@ -17,7 +17,7 @@ python blackbox/run.py --report blackbox-report.json
 
 ## 规范追踪矩阵
 
-章节编号对应 [语言规范](../docs/language-spec.md)，DD 编号对应 [设计决策](../docs/design-decisions.md)。需要更细的位置和预期时，按编号查阅案例清单。
+表中的短标题用于查找测试。现行语言规则以 [语言规范](../docs/language-spec.md) 为准，DD 编号用于追溯 [设计决策](../docs/design-decisions.md)。按案例编号在 [案例清单](cases.json) 查询输入、预期和诊断位置。
 
 | 规则 | 规范依据 | 黑盒案例 |
 |---|---|---|
@@ -31,7 +31,7 @@ python blackbox/run.py --report blackbox-report.json
 | 引用共享、深拷贝隔离与内部别名 | §3、§6–7，DD-024–028、DD-062 | `data-alias`、`data-clone-internal-alias`、`fn-access-return` |
 | 结构体字段完整性、字段和内置同名、打印字段顺序 | §7、§10，DD-029、DD-061、DD-063 | `data-empty-struct`、`data-missing-field`、`data-field-order-name` |
 | 函数注册、词法作用域、递归和返回 | §8，DD-030–035、DD-038 | `fn-before-registration`、`fn-lexical-scope`、`fn-recursion`、`fn-missing-return` |
-| 直接调用、零实参、禁止方法或函数值、默认拒绝尾随逗号 | §8，DD-065、DD-079、冻结 §24 | `fn-zero-and-nested`、`fn-access-return`、`fn-no-function-value`、`syntax-member-call`、`syntax-group-call`、`syntax-trailing-comma` |
+| 直接调用、空实参列表与列表边界 | §8.3、§13.3，DD-065、DD-079、冻结 §24 | `fn-zero-and-nested`、`fn-access-return`、`fn-no-function-value`、`syntax-member-call`、`syntax-group-call`、`syntax-trailing-comma` |
 | 参数检查顺序及副作用 | §8，DD-042、DD-065 | `fn-arity-before-effects`、`fn-type-before-next-arg`、`builtin-print-void` |
 | 条件、循环、跳转及复合更新目标 | §9，DD-040–041、DD-070、DD-075 | `control-if-elif`、`control-while-continue`、`control-for-continue`、`control-nested-break`、`control-break-outside`、`control-condition-type` |
 | `len`、`push`、`pop`、`clone` | §10，DD-060、DD-062 | `builtin-len`、`builtin-len-type`、`builtin-push-element`、`builtin-pop-empty`、`builtin-clone-scalar`、`data-alias`、`data-clone-internal-alias` |
@@ -42,4 +42,4 @@ python blackbox/run.py --report blackbox-report.json
 | `input` 类型和提示、逐行解码、空行、EOF、LF/CRLF 和孤立 CR | §10，DD-064、DD-066、DD-074 | `builtin-input-prompt`、`io-empty-and-unicode`、`io-isolated-cr`、`io-valid-first-line`、`io-invalid-second-line`、`io-eof-after-record` |
 | CLI 参数及退出、诊断位置、类型字段、资源限制和调用路径 | §11，DD-066、DD-068–069、DD-071、DD-078 | `cli-unknown-option`、`cli-positive-depth`、`cli-configured-depth-limit`、`cli-host-recursion-limit`、`cli-first-error-keeps-output`、`type-implicit-conversion` |
 
-成绩管理的多步交互另外通过 [开发指南中的三组演示](../docs/developer-guide.md#13-完整示例学生成绩管理) 验收。解释器内部的状态清理、交互提示刷新时机和 AST 结构仍由项目的 `unittest` 测试覆盖。
+成绩管理的多步交互另外通过 [开发指南中的三组演示](../docs/developer-guide.md#8-综合项目学生成绩管理) 验收。解释器内部的状态清理、交互提示刷新时机和 AST 结构仍由项目的 `unittest` 测试覆盖。

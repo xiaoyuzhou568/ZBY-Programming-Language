@@ -1,216 +1,323 @@
-# ZBY V0.2 开发指南
+# ZBY 使用与程序开发指南
 
-## 1. ZBY 语言介绍
+本指南面向第一次用 ZBY 写程序的人。读者只需会保存文本文件、在终端切换目录。不熟悉编程时，可以逐节输入示例，每次先预测输出，再运行核对。
 
-ZBY 是一门轻量级解释型脚本语言。程序使用 UTF-8 的 `.zby` 文件，顶层语句从上到下执行。解释器先检查整个文件的词法与语法，类型和名称通常在执行时检查。[语言规范](language-spec.md)列出了规则和开放事项。
+| 内容 | 适用版本 |
+| --- | --- |
+| 语言语法与运行语义 | V0.2，已冻结 |
+| 结构化 JSON 诊断 | V0.3 |
+| 实验工具及数据 | 以各实验自己的说明为准 |
 
-## 2. 环境安装
+## 1. 认识 ZBY
 
-安装 Python 3.10 或以上版本。在仓库根目录执行以下命令。可编辑安装会创建 `zby` 命令，并使用工作区中的源码。
+ZBY 适合编写教学练习、命令行小工具和处理结构化数据的脚本。程序从顶层第一条语句开始执行，无需定义 `main()`。类型声明让读者能从源码知道数据的形态，错误诊断会指出解释器在哪里发现了问题。
 
-```sh
-python -m pip install -e .
-python -m zby --help
-```
+| 想做什么 | 本指南从哪里开始 |
+| --- | --- |
+| 保存和计算金额、数量或文本 | §3 的变量与表达式 |
+| 根据条件判断、重复处理输入 | §4 的分支、循环与函数 |
+| 保存多条记录并查询字段 | §5 的数组与结构体 |
+| 编写可交互的命令行应用 | §6 的输入输出和 §8 的成绩管理 |
 
-也可以直接运行仓库源码。在命令前设置 `PYTHONPATH=src`，PowerShell 中则先执行 `$env:PYTHONPATH = "src"`。
+### 当前版本支持与限制
 
-## 3. 第一个 ZBY 程序
+| 能力 | V0.2 语言能力 |
+| --- | --- |
+| 整数、浮点数、字符串、布尔值 | 支持，变量声明需要显式类型与初始值。 |
+| 一维同质数组和结构体 | 支持，结构体字段可保存数组。 |
+| 条件、循环和函数 | 支持，通过函数名直接调用。 |
+| 基本输入输出 | 支持，从标准输入读取并向标准输出打印。 |
+| 文件持久化、第三方库和图形界面 | 当前语言没有对应的内置接口。 |
+| 多维数组类型 | 不支持 `int[][]` 等写法。 |
+| 对象方法调用和函数值 | 不支持。可以把对象作为实参传给具名函数。 |
+| 异常捕获与字符串切片 | 不支持 `try/catch` 和切片。字符串可用下标读取单个码点。 |
 
-将以下内容保存为 `hello.zby`，运行 `zby hello.zby`。执行结果为 `你好，ZBY！`。
+课程应用使用标准输入和标准输出。记录保存在本次运行的内存中，程序退出即丢失。开始设计新应用时，可先查阅 [语言能力边界](language-spec.md#14-语言能力边界)。
+
+## 2. 快速开始
+
+1. 安装 Python 3.10 或以上版本，在终端运行 `python --version` 确认可用。
+2. 进入包含 `pyproject.toml` 的 ZBY 仓库根目录，运行 `python -m pip install -e .` 安装本地 CLI。
+3. 新建 UTF-8 文件 `hello.zby`，写入下面的程序。
 
 ```zby
-// 字符串与注释可使用中文。
+// 字符串和单行注释可以使用中文。
 print("你好，ZBY！");
 ```
 
-## 4. 变量和数据类型
+在终端运行 `zby hello.zby`，应输出一行 `你好，ZBY！`。也可以运行 `python -m zby hello.zby`。如果未安装 CLI，可以直接加载仓库源码。
 
-用 `let` 声明类型并提供初始值。变量可重新赋值，赋值必须保持声明的类型。基本类型为 `int`、`float`、`string`、`bool`。复合类型为一维同质数组和结构体。无返回值的函数声明为 `void`。
-
-```zby
-let count: int = 2;
-let weight: float = 1.5;
-let name: string = "小明";
-let enabled: bool = true;
-count = count + 1;
-print(name, count, weight, enabled);
+```powershell
+$env:PYTHONPATH = "src"
+python -m zby hello.zby
 ```
 
-## 5. 运算符与表达式
+Bash 中，等价命令为 `PYTHONPATH=src python -m zby hello.zby`。以下章节的代码块均可分别保存为独立的 `.zby` 文件，用同样方式运行。
 
-支持算术、比较及 `and`、`or`、`not`。`and` 和 `or` 会短路。不同数值类型需要显式转换，两个整数用 `/` 相除得到 `float`。整除用 `int_div`。比较多个条件时，可用逻辑运算组合。
+## 3. 基础语法
+
+### 变量和类型
+
+从记录库存开始。`let stock: int = 12;` 同时说明变量名、类型和初始值。补货时直接给 `stock` 赋新值。
 
 ```zby
-let points: int = 91;
-let enough: bool = points >= 60 and points <= 100;
-print(enough, points / 2, int_div(points, 2));
-print(to_float(points) * 0.5);
+let stock: int = 12;
+let added: int = 5;
+stock = stock + added;
+print("库存", stock);
+print(stock / 2, int_div(stock, 2));
 ```
 
-## 6. 条件和循环
+```text
+库存 17
+8.5 8
+```
 
-用括号包裹条件，用花括号包裹语句块。条件必须为 `bool`。`for` 包含初始化、条件和更新三段，更新段使用普通赋值。`break` 结束当前循环，`continue` 跳到下一轮，`for` 仍执行本轮更新。
+从值的用途选择类型。库存数量用 `int`，平均数可以用 `float`，商品名用 `string`，是否缺货用 `bool`。每个 `let` 都要写类型、初始值和分号。补货改变 `stock` 的值，后续赋值仍须给出整数。[变量和类型](language-spec.md#3-变量和类型)
+
+### 选对运算
+
+库存程序用 `/` 得到每组的浮点平均数量，用 `int_div` 得到完整分组数。拼接文本和数字时，先用 `to_string`。需要让整型和浮点值一起运算时，显式统一类型。[运算符与类型矩阵](language-spec.md#43-合法操作数与结果类型) · [显式转换](language-spec.md#103-显式类型转换)
+
+**练习**。在库存程序后增加一行，用变量计算并输出 `库存=17`。修改补货量后，确认两处库存数字都会随之改变。
+
+补货量改为 `8` 时，参考输出如下。
+
+```text
+库存 20
+10.0 10
+库存=20
+```
+
+## 4. 程序控制
+
+为三条成绩判断是否达标。把判断单独放入函数，以后菜单或统计程序也可以调用它。
 
 ```zby
-let total: int = 0;
-for (let i: int = 0; i < 5; i = i + 1) {
-    if (i == 2) {
-        continue;
-    } else if (i > 3) {
-        break;
+fn passed(score: int, threshold: int) -> bool {
+    return score >= threshold;
+}
+
+for (let score: int = 58; score <= 62; score = score + 2) {
+    if (passed(score, 60)) {
+        print(score, "达标");
     } else {
-        total = total + i;
+        print(score, "待达标");
     }
 }
-while (total > 0) {
-    print(total);
-    total = total - 1;
-}
 ```
 
-## 7. 函数
+```text
+58 待达标
+60 达标
+62 达标
+```
 
-用 `fn` 定义函数。调用前须先执行其定义，按声明传入参数，通过函数名直接调用。函数可以返回结构体和数组。返回 `void` 的函数可以用 `return;` 提前结束。
+条件必须得到 `bool`，用括号和花括号写出条件与块。固定迭代范围可用 `for`，直到某个条件改变才结束时可用 `while`。更新写成 `score = score + 2`。用 `break;` 结束当前循环，用 `continue;` 跳过当前轮余下的代码。
+
+`passed` 的两个参数和返回值都有类型。把函数定义放在第一次调用之前，通过名字直接调用，例如 `passed(58, 60)`。想同时检查分数的上下限时，用 `a <= score and score <= b`。[函数与作用域](language-spec.md#8-函数与作用域) · [控制流](language-spec.md#9-控制流)
+
+**练习**。下面是返回字符串的起始写法。先运行程序，再扩展 `status`，使 90 分及以上返回 `优秀`。
 
 ```zby
-fn doubled(value: int) -> int {
-    return value * 2;
+fn status(score: int) -> string {
+    if (score < 60) {
+        return "待达标";
+    }
+    return "达标";
 }
-fn announce() -> void {
-    print("计算完成");
-}
-print(doubled(21));
-announce();
+
+print(status(59));
+print(status(60));
+print(status(89));
+print(status(90));
 ```
 
-## 8. 数组
+扩展后的参考输出如下。留意 60 和 90 是否进入了正确的分支。
 
-使用 `T[]` 声明数组，元素类型一致，首个元素下标为 0。空数组需要明确的数组类型。数组变量和函数参数共享对象，可用 `clone` 获得独立副本。
+```text
+待达标
+达标
+达标
+优秀
+```
+
+## 5. 数据组织
+
+### 用数组存一组成绩
+
+有多条同类型成绩时，用 `int[]` 保存。下标从 0 开始。对长度未知的数组，先检查是否有元素，再访问首项。
 
 ```zby
-let scores: int[] = [];
-push(scores, 80);
-push(scores, 95);
-let copy: int[] = clone(scores);
-copy[0] = 90;
-print(scores[0], pop(copy), len(copy));
+let scores: int[] = [80, 90, 75];
+push(scores, 88);
+
+if (len(scores) > 0) {
+    print("首项", scores[0]);
+}
+let index: int = 0;
+while (index < len(scores)) {
+    print(scores[index]);
+    index = index + 1;
+}
 ```
 
-## 9. 结构体
+输出先是 `首项 80`，接着逐行输出 `80`、`90`、`75` 和 `88`。从空数组开始时，使用 `let scores: int[] = [];` 提供元素类型。`push` 向末尾添加，`pop` 删除并返回末尾元素，调用前要确保数组非空。
 
-结构体至少声明一个字段。构造时按名称初始化全部字段，可用点号读取及更新。字段可以是数组或已经注册的非递归结构体。
+### 用结构体把相关字段放在一起
+
+当一名学生同时有姓名和一组成绩时，用结构体把两类数据绑定成一条记录。创建记录时按字段名填写，使用点号访问字段。
 
 ```zby
 struct Student {
     name: string;
     scores: int[];
 }
-let item: Student = Student { name: "阿明", scores: [] };
-push(item.scores, 92);
-item.name = "小明";
-print(item.name, item.scores[0]);
+
+let student: Student = Student { name: "小明", scores: [] };
+push(student.scores, 92);
+print(student.name, student.scores[0]);
 ```
 
-## 10. 内置函数
+完整输出为一行 `小明 92`。要保存多名学生，可以创建 `Student[]`。字段中也能包含数组，因此可以用 `students[index].scores` 找到某人的成绩。
 
-| 函数 | 用途 |
-|---|---|
-| `print`、`input` | 打印值，读取一行文本。向 `input` 传入字符串可显示提示 |
-| `len` | 计算数组元素数或字符串 Unicode 码点数 |
-| `push`、`pop` | 从数组尾部追加或删除元素，`pop` 返回被删除的值 |
-| `clone` | 深拷贝数组或结构体 |
-| `to_int`、`to_float`、`to_string` | 显式转换，按各自签名检查输入类型和格式 |
-| `int_div` | 对两个整数执行向负无穷取整的除法 |
+**练习**。加入第二条学生记录，先用 `len` 判断每人是否有成绩。对有成绩的人输出姓名和最新一项，没有成绩的人输出姓名和 `暂无成绩`。
 
-```zby
-let line: string = input("整数: ");
-let number: int = to_int(line);
-print("两倍是 " + to_string(number * 2));
+保留小明的 `92` 分，加入暂无成绩的小红，参考输出如下。
+
+```text
+小明 92
+小红 暂无成绩
 ```
 
-运行此例时输入 `21`。转换前需要按应用规则判断输入是否合法。输入结束或遇到非法 UTF-8 时，`input` 报 `InputError`。
+## 6. 输入输出
 
-## 11. 错误诊断
-
-以下示例在第 2 行报告 `TypeError`，诊断包含期望的 `int` 和实际的 `string`。stdout 保留 `开始`，最后一行不执行。
+让程序读取商品名和数量。`input` 返回字符串。需要算术时，用 `to_int` 把已知合法的数字文本转成整数。
 
 ```zby
-print("开始");
-let score: int = "九十";
+let product: string = input("商品: ");
+let quantity: int = to_int(input("数量: "));
+print(product, quantity * 2);
+```
+
+交互时先输入 `笔记本`，再输入 `3`。结果行是 `笔记本 6`。若从文件重定向输入，且只看程序自己的 stdout，完整字节对应 `商品: 数量: 笔记本 6\n`。提示写入 stdout 并立即显示，末尾不会自动换行，终端额外回显的输入来自终端本身。
+
+`print` 在参数之间放一个空格，末尾写换行。例如 `print("库存", 12);` 输出 `库存 12`。如果需要精确的其他分隔形式，构造一个字符串，如 `print("库存=" + to_string(12));`。空输入行会返回空字符串，输入结束会产生 `InputError`。程序接受非数字输入时，应在转换前按用途验证文本。
+
+**练习**。把商品程序改成只输出一行 `笔记本=6`，移除输入提示，比较交互输入与文件重定向得到的结果。
+
+再用 `橡皮`、`4` 两行作输入，参考输出为 `橡皮=8`，末尾有一个换行。程序的 stdout 中没有提示文字。
+
+## 7. 错误处理与调试
+
+把下面故意写错的程序存为 `type_error.zby`。
+
+```zby
+print("准备");
+let score: int = "90";
 print(score);
 ```
 
-诊断写入 stderr，含源码位置、类别和原因。有可用信息时也会显示源码片段、类型或 ZBY 调用路径。正常执行退出码 0，出错退出码 1。
+程序先向 stdout 输出 `准备`，再在第 2 行向 stderr 报 `TypeError`，提示期望 `int`、实际 `string`，退出码为 1。如果值来自输入，按业务规则验证后用 `to_int` 转换。若是已知整数常量，写成 `90`。修复后既用原场景复测，也换一组数据，避免修复只对某个值有效。
 
-## 12. CLI 使用
+| 看到的错误 | 先检查什么 |
+| --- | --- |
+| `LexError` | 源码中有非法字符或字面量。检查双引号是否闭合、转义是否支持，也检查数字写法。 |
+| `SyntaxError` | `let` 是否包含显式类型，分号和括号是否配对，列表末尾是否多写逗号。语法错误会在任何顶层语句执行前被拦截。 |
+| `NameError` | 变量拼写、可见作用域及声明顺序。确认函数在调用之前已注册。 |
+| `TypeError` | 比较实际值和期望类型，检查输入转换、形参和返回类型。 |
+| `ArgumentError` | 核对函数签名、实参顺序和数量。 |
+| `IndexError` | 核对下标与当前数组长度。输入编号如果从 1 开始，应在访问前换算为下标。 |
+| `ValueError` | 输入或操作的值不符合要求。数字转换失败时，检查前后空格、字符、前导零和可表示范围。 |
+| `ZeroDivisionError` | 除数为零。求平均值时先检查有效记录数量，确认大于零后再做除法。 |
+| `InputError` | 检查输入是否已经结束、是否为 UTF-8，或输出管道是否关闭。 |
+| `ResourceError` | 检查递归终止条件与实际调用深度。 |
 
-```sh
-zby --help
-zby examples/scorebook.zby
-python -m zby --max-call-depth 64 examples/scorebook.zby
-python -m zby.lexer examples/lexer_demo.zby
-python -m zby.parser examples/parser_demo.zby --show-ast
+先用默认文本诊断定位错误，再运行修复后的程序核对完整输出。编写接收诊断的工具时，可用 `python -m zby --diagnostic-format json type_error.zby`，从 stderr 读取 JSON。[错误与退出行为](language-spec.md#11-错误与退出行为) · [JSON 诊断协议](language-spec.md#113-v03-json-诊断协议)
+
+## 8. 综合项目：学生成绩管理
+
+### 先做一个能复测的小版本
+
+先实现记录和计算，再增加交互菜单。这个练习的输入依次是姓名、成绩条数、每条成绩各一行。条数和成绩行应是可转换为整数的文本。超出 0～100 的成绩跳过，零条有效成绩时显示 `暂无成绩`。先设计 `Student` 和求和函数，再把输入、筛选、汇总连接起来。
+
+```zby
+struct Student {
+    name: string;
+    scores: int[];
+}
+
+fn sum_scores(scores: int[]) -> int {
+    let total: int = 0;
+    for (let i: int = 0; i < len(scores); i = i + 1) {
+        total = total + scores[i];
+    }
+    return total;
+}
+
+let student: Student = Student { name: input(), scores: [] };
+let count: int = to_int(input());
+
+if (count < 0) {
+    print("成绩条数不能为负");
+} else {
+    for (let i: int = 0; i < count; i = i + 1) {
+        let score: int = to_int(input());
+        if (score < 0 or score > 100) {
+            print("成绩超出范围");
+        } else {
+            push(student.scores, score);
+        }
+    }
+    if (len(student.scores) == 0) {
+        print("暂无成绩");
+    } else {
+        print("平均分", student.name, sum_scores(student.scores) / len(student.scores));
+    }
+}
 ```
 
-前两个示例在你的环境中使用已安装的 `zby` 命令。后三个也可在配置 `PYTHONPATH` 后直接从源码运行。Lexer 和 Parser 命令分别用于查看 Token 和 AST。
+先用 `小明`、`2`、`80`、`100` 四行，得到 `平均分 小明 90.0`。再试零条成绩，以及一条越界成绩和一条合法的 0 分。后两组分别检查除零保护与筛选是否误删有效的零分。
 
-## 13. 完整示例：学生成绩管理
+### 读懂完整成绩管理应用
 
-运行交互应用后，根据菜单输入数字和相应数据。学号唯一，学号和姓名必须非空。成绩必须是 `0` 到 `100` 的十进制整数，不能有空格、正负号或多余的前导零。全班平均分按录入的每条成绩计权。数据保存在本次进程的内存中，以 `0` 正常结束。
+完整应用用 `Student[]` 保存学生，学号是查询、修改、录入和删除的共同入口。阅读源码时，可以按下列顺序跟踪一次录入，再看报表怎样复用同一批数据。[完整应用源码](../examples/scorebook_app.zby)
 
-| 菜单 | 操作 |
-|---|---|
-| 1、2 | 新增学生或修改姓名 |
-| 3、4 | 录入一条成绩，或查询学生、成绩和个人平均分 |
-| 5、6 | 查看全班学生数、成绩条数和平均分，或列出全体学生 |
-| 7 | 按学号删除学生及其全部成绩，保留其余学生的登记顺序 |
-| 8 | 按个人平均分从高到低排名。同分并列且保留登记顺序，名次如 `1, 1, 3`。无成绩学生不参加排名 |
-| 9 | 查看单条成绩的最高分、最低分及所有对应学生。同一学生拥有多条相同极值时，在每个极值下只列一次 |
-| 0 | 退出 |
+| 想理解的流程 | 从这里阅读 |
+| --- | --- |
+| 数据怎么组织 | `Student` 保存学号、姓名和成绩数组，`RankEntry` 保存排名所需的成绩总分和条数。 |
+| 一次录入怎么走 | 菜单调用 `record_score`，`select_student` 和 `find_student` 查学号，`valid_score` 检查文本，转换后再追加。 |
+| 怎样修改和删除 | `change_name` 更新记录字段，`remove_student` 左移后续元素再弹出尾项，保留剩余名单顺序。 |
+| 怎样统计和排名 | `sum_scores` 为个人与全班统计提供总分。`show_ranking` 比较两个平均分时使用整数交叉相乘，保留同分顺序。 |
+| 怎样组织交互 | 顶层 `while` 用菜单项分发函数，输入 `0` 退出。数据只保存在本次运行中。 |
+
+菜单包括新增和改名（1、2）、录入和查询（3、4）、全班统计和名单（5、6）、删除（7）、平均分排名（8）、最高与最低成绩（9）。从仓库根目录运行 `zby examples/scorebook_app.zby`。要复现完整演示，可把下面命令中的文件名换成对应的输入文件。
 
 ```sh
-zby examples/scorebook_app.zby
 zby examples/scorebook_app.zby < tests/fixtures/scorebook/normal-input.txt
-zby examples/scorebook_app.zby < tests/fixtures/scorebook/invalid-input.txt
-zby examples/scorebook_app.zby < tests/fixtures/scorebook/edge-input.txt
 ```
-
-Windows PowerShell 可以调用 `cmd`，直接重定向 UTF-8 文件字节。
 
 ```powershell
 cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\normal-input.txt"
-cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\invalid-input.txt"
-cmd /c "zby examples\scorebook_app.zby < tests\fixtures\scorebook\edge-input.txt"
 ```
 
-正常演示新增两名学生、修改姓名、录入三项成绩，输出个人平均分 `85.0`、全班平均分 `90.0`、最高分 `100` 和最低分 `80`。异常演示验证未知选项、空值、重复或不存在的学号、非法成绩和暂无成绩的提示，随后成功录入 `0`。边界演示输出并列名次 `1, 1, 3, 3`，然后删除首项、中间项、末项及最后剩余学生，重新核对统计。三组均退出 `0`，stderr 为空。
+| 演示 | 可以观察到的行为 | 复现材料 |
+| --- | --- | --- |
+| 正常 | 新增、改名、录入、查询。个人平均分 `85.0`，全班平均分 `90.0`。 | [输入](../tests/fixtures/scorebook/normal-input.txt) · [完整 stdout](../tests/fixtures/scorebook/normal-output.txt) |
+| 异常 | 拒绝非法菜单、空值、重复学号和错误成绩，随后仍可录入 `0`。 | [输入](../tests/fixtures/scorebook/invalid-input.txt) · [完整 stdout](../tests/fixtures/scorebook/invalid-output.txt) |
+| 边界 | 并列名次 `1, 1, 3, 3`，删除首项、中间项、末项后重新统计。 | [输入](../tests/fixtures/scorebook/edge-input.txt) · [完整 stdout](../tests/fixtures/scorebook/edge-output.txt) |
 
-| 流程 | 输入 | 完整 stdout |
-|---|---|---|
-| 正常 | [正常演示输入](../tests/fixtures/scorebook/normal-input.txt) | [正常演示输出](../tests/fixtures/scorebook/normal-output.txt) |
-| 异常 | [异常演示输入](../tests/fixtures/scorebook/invalid-input.txt) | [异常演示输出](../tests/fixtures/scorebook/invalid-output.txt) |
-| 边界 | [边界演示输入](../tests/fixtures/scorebook/edge-input.txt) | [边界演示输出](../tests/fixtures/scorebook/edge-output.txt) |
+## 9. 进阶参考
 
-## 14. 项目目录与测试方法
+**作用域。** 当菜单函数里也有 `name` 或 `score` 时，追踪当前读到的是形参、块内变量还是全局变量。[词法作用域与名称](language-spec.md#82-词法作用域与名称)
 
-- [src/zby](../src/zby/) 包含词法、语法、AST、解释器和诊断。
-- [tests](../tests/) 包含单元测试、语法案例和真实 CLI 测试。
-- [examples](../examples/) 包含示例程序及预期报错示例。
-- [benchmarks](../benchmarks/) 包含三类性能实验、运行脚本和实测结果。
-- [blackbox](../blackbox/) 包含独立用例和规范追踪矩阵。
+**共享对象。** 在成绩数组上直接修改会影响持有同一对象的记录。若要试算并保留原记录，用 `clone` 得到独立副本，再修改副本。[变量与共享引用](language-spec.md#3-变量和类型) · [深拷贝契约](language-spec.md#101-签名结果和错误)
 
-在仓库根目录完成安装后运行全部测试。
+**数值边界。** 需要比较成绩平均值是否相等时，可沿用完整应用的做法，用整数交叉相乘。需要了解浮点计算和显示的边界时，查阅规范中的数值语义、值显示和转换规则。[数值语义](language-spec.md#42-数值和比较语义) · [值的显示](language-spec.md#102-字节流与值的显示)
 
-```sh
-python -m unittest discover -s tests -v
-```
+## 10. 参考资料
 
-也可直接从仓库运行独立的黑盒验收，无需安装额外依赖。
-
-```text
-python blackbox/run.py
-python blackbox/run.py --report blackbox-report.json
-```
-
-78 个案例按词法、语法、类型、函数、控制流、复合数据、内置函数、数值、输入输出及 CLI 和资源分类。运行器启动真实 CLI，核对退出码、完整 stdout、stderr 及源码诊断位置，并按分类生成汇总。[规则与用例追踪表](../blackbox/README.md#规范追踪矩阵)
+- 查完整正式规则和默认文法。[语言规范](language-spec.md) · [规范 §13](language-spec.md#13-完整默认文法)
+- 查目前仍开放的规则、设计理由和验收用例。[规范 §12](language-spec.md#12-尚未冻结的边界) · [设计决策](design-decisions.md) · [符合性案例](conformance-cases.md)
+- 查完整应用的开发过程和实际验证记录。[应用开发记录](agent-development-record.md)
+- 为编程 Agent 提供规则和验证流程，或了解解释器如何维护。[Agent 编码与修复指南](agent-guide.md) · [解释器贡献指南](../CONTRIBUTING.md)
