@@ -1,6 +1,6 @@
 """Run the V0.2 conformance corpus through the real ZBY CLI."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 import os
 from pathlib import Path
@@ -10,21 +10,51 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+PREFLIGHT_TIMEOUT = 5
+STATUS_LABELS = {
+    "failed": "案例断言失败",
+    "startup_failed": "解释器启动失败",
+    "infrastructure_error": "环境或基础设施错误",
+    "timeout": "超时",
+}
+
+
+def run_cli(arguments, *, timeout, input_bytes=b"", host_encoding="utf-8"):
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"),
+               PYTHONIOENCODING=host_encoding, PYTHONDONTWRITEBYTECODE="1")
+    return subprocess.run([sys.executable, "-m", "zby", *arguments],
+                          cwd=ROOT, env=env, input=input_bytes,
+                          capture_output=True, timeout=timeout)
+
+
+def check_startup():
+    try:
+        result = run_cli(["--help"], timeout=PREFLIGHT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return "timeout", [f"启动预检超过 {PREFLIGHT_TIMEOUT} 秒"]
+    except OSError as exc:
+        return "infrastructure_error", [f"无法启动 Python 子进程：{exc}"]
+    if result.returncode != 0 or b"--max-call-depth" not in result.stdout or result.stderr:
+        return "startup_failed", [
+            f"python -m zby --help 未返回预期帮助，退出码 {result.returncode}，"
+            f"stdout {result.stdout.decode('utf-8', errors='replace')!r}，"
+            f"stderr {result.stderr.decode('utf-8', errors='replace')!r}"
+        ]
+    return "passed", []
 
 
 def check_case(case):
     source = HERE / "cases" / (case["id"] + ".zby")
-    command = [sys.executable, "-m", "zby", *case.get("options", []), str(source)]
+    arguments = [*case.get("options", []), str(source)]
     input_bytes = (bytes.fromhex(case["stdin_hex"]) if "stdin_hex" in case
                    else case["stdin"].encode("utf-8"))
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"),
-               PYTHONIOENCODING=case.get("host_encoding", "utf-8"),
-               PYTHONDONTWRITEBYTECODE="1")
     try:
-        result = subprocess.run(command, cwd=ROOT, env=env, input=input_bytes,
-                                capture_output=True, timeout=case["timeout_seconds"])
+        result = run_cli(arguments, timeout=case["timeout_seconds"], input_bytes=input_bytes,
+                         host_encoding=case.get("host_encoding", "utf-8"))
     except subprocess.TimeoutExpired:
-        return [f"超过 {case['timeout_seconds']} 秒"]
+        return "timeout", [f"超过 {case['timeout_seconds']} 秒"]
+    except OSError as exc:
+        return "infrastructure_error", [f"无法启动 Python 子进程：{exc}"]
 
     failures = []
     if result.returncode != case["exit"]:
@@ -34,7 +64,7 @@ def check_case(case):
     try:
         stderr = result.stderr.decode("utf-8")
     except UnicodeDecodeError:
-        return failures + [f"stderr 不是 UTF-8：{result.stderr!r}"]
+        return "failed", failures + [f"stderr 不是 UTF-8：{result.stderr!r}"]
     if any(text in stderr for text in (
         "Traceback (most recent call last)", "RecursionError", "UnicodeDecodeError",
         "UnicodeEncodeError", "Exception ignored on flushing",
@@ -59,37 +89,60 @@ def check_case(case):
             failures.append(f"CLI 用法诊断不符：{stderr!r}")
     elif stderr:
         failures.append(f"stderr 应为空，实际 {stderr!r}")
-    return failures
+    return ("failed" if failures else "passed"), failures
 
 
 def main():
     parser = argparse.ArgumentParser(description="通过真实 CLI 运行 ZBY V0.2 黑盒案例")
     parser.add_argument("--report", type=Path, help="将完整结果写入 UTF-8 JSON")
     args = parser.parse_args()
-    cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
-    ids = [case["id"] for case in cases]
-    if len(ids) != len(set(ids)) or set(ids) != {path.stem for path in (HERE / "cases").glob("*.zby")}:
-        parser.error("案例清单与独立源文件必须一一对应")
+    try:
+        cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+        ids = [case["id"] for case in cases]
+        sources = {path.stem for path in (HERE / "cases").glob("*.zby")}
+        if not ids or len(ids) != len(set(ids)) or set(ids) != sources:
+            raise ValueError("案例清单与独立源文件必须一一对应")
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print(f"环境或基础设施错误（案例清单）：{exc}", file=sys.stderr)
+        return 2
 
+    startup_status, startup_issues = check_startup()
+    for issue in startup_issues:
+        print(f"启动预检 {STATUS_LABELS[startup_status]}：{issue}", file=sys.stderr)
     groups = defaultdict(lambda: {"passed": 0, "failed": 0})
     results = []
-    for case in cases:
-        failures = check_case(case)
-        status = "failed" if failures else "passed"
-        groups[case["group"]][status] += 1
-        results.append({"id": case["id"], "group": case["group"], "status": status, "issues": failures})
+    runnable_cases = cases if startup_status == "passed" else []
+    for case in runnable_cases:
+        status, failures = check_case(case)
+        groups[case["group"]]["passed" if status == "passed" else "failed"] += 1
+        results.append({"id": case["id"], "group": case["group"],
+                        "status": status, "issues": failures})
         for failure in failures:
-            print(f"{case['id']} {case['title']}：{failure}", file=sys.stderr)
+            print(f"{case['id']} {case['title']}（{STATUS_LABELS[status]}）：{failure}", file=sys.stderr)
 
-    failed = sum(group["failed"] for group in groups.values())
-    summary = {"total": len(cases), "passed": len(cases) - failed, "failed": failed}
+    counts = Counter(result["status"] for result in results)
+    failed = len(results) - counts["passed"]
+    not_run = len(cases) - len(results)
+    summary = {"total": len(cases), "passed": counts["passed"], "failed": failed,
+               "timed_out": counts["timeout"],
+               "infrastructure_errors": counts["infrastructure_error"], "not_run": not_run}
     for name, group in groups.items():
         print(f"{name}: {group['passed']} passed, {group['failed']} failed")
-    print(f"TOTAL: {summary['passed']}/{summary['total']} passed, {failed} failed")
+    total_line = f"TOTAL: {summary['passed']}/{summary['total']} passed, {failed} failed"
+    if not_run:
+        total_line += f", {not_run} not run"
+    print(total_line)
     if args.report:
-        report = {"summary": summary, "groups": dict(groups), "cases": results}
-        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                               encoding="utf-8", newline="\n")
+        report = {"summary": summary, "groups": dict(groups), "cases": results,
+                  "preflight": {"status": startup_status, "issues": startup_issues}}
+        try:
+            args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                                   encoding="utf-8", newline="\n")
+        except OSError as exc:
+            print(f"环境或基础设施错误（写入报告）：{exc}", file=sys.stderr)
+            return 2
+    if startup_status != "passed" or counts["infrastructure_error"]:
+        return 2
     return int(failed != 0)
 
 

@@ -451,6 +451,15 @@
     "stdout": "2\n"
   },
   {
+    "id": "control-else-fallback",
+    "group": "控制流",
+    "title": "if 和 else if 均为假时执行 else",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "else\n"
+  },
+  {
     "id": "control-while-continue",
     "group": "控制流",
     "title": "while 中 continue 重新检查条件",
@@ -522,11 +531,20 @@
   {
     "id": "data-empty-context",
     "group": "复合数据",
-    "title": "赋值与函数返回提供空数组元素类型",
+    "title": "函数返回类型为 [] 提供元素类型上下文",
     "timeout_seconds": 5,
     "stdin": "",
     "exit": 0,
     "stdout": "[]\n"
+  },
+  {
+    "id": "data-empty-assignment",
+    "group": "复合数据",
+    "title": "赋值目标为 [] 提供元素类型上下文",
+    "timeout_seconds": 5,
+    "stdin": "",
+    "exit": 0,
+    "stdout": "0\n[\"new\"]\n"
   },
   {
     "id": "data-alias",

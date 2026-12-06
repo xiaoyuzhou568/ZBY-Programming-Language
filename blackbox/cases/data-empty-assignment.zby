@@ -1,0 +1,5 @@
+let values: string[] = ["old"];
+values = [];
+print(len(values));
+push(values, "new");
+print(values);
