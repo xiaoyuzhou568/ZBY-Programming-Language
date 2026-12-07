@@ -1,5 +1,7 @@
 # ZBY V0.3 精准诊断设计
 
+> V0.3 设计档案。本文保留实现取舍、主范围选择和当时的验证方法。现行诊断约定见 [规范 §11](language-spec.md#11-错误与退出行为)。
+
 ## 位置如何传递
 
 Lexer 已经为 Token 创建半开区间 `Span(start, end)`。V0.3 将该区间保留到词法和语法异常中。Parser 继续为 AST 节点计算范围，并额外保存类型名和成员名的 Token 范围。Interpreter 从已求值的节点选择主范围，用结构化帧记录调用点。现有异常类别、求值顺序和参数检查顺序保留。
@@ -30,4 +32,4 @@ python -m unittest discover -s tests -v
 python blackbox/run.py
 ```
 
-该协议可作为本地编辑器或助手消费诊断的接口。示例只将诊断转成修复任务。人工理解速度、修复成功率及复杂终端的视觉对齐尚无实测结论。 [协议](diagnostic-protocol.md) · [人工标注](../experiments/diagnostic-quality/v03-expected-ranges.json)
+该协议可作为本地编辑器或助手消费诊断的接口。示例只将诊断转成修复任务。人工理解速度、修复成功率及复杂终端的视觉对齐尚无实测结论。 [规范 §11.3](language-spec.md#113-v03-json-诊断协议) · [人工标注](../experiments/diagnostic-quality/v03-expected-ranges.json)

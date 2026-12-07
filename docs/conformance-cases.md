@@ -1,6 +1,6 @@
 # ZBY V0.2 规范一致性测试清单
 
-> 以下记录预期行为。DD-079 用例对应 `tests/test_parser.py`、`tests/grammar_cases.json` 和 `tests/test_e2e_cli.py`。
+> 本文是验收用例和设计决策的追踪索引。正式规则及仍开放的边界见 [ZBY 语言规范](language-spec.md)。DD-079 用例对应 `tests/test_parser.py`、`tests/grammar_cases.json` 和 `tests/test_e2e_cli.py`。
 > 每条用例应检查退出码、stdout、stderr 和相应的错误类别；规范未冻结的字节级细节不应伪造黄金输出。
 
 | ID | 覆盖规则 | 输入/操作 | 预期结果 |
@@ -49,7 +49,7 @@
 | CTRL-04 | DD-040/048/076、冻结 §24 | 使用 `record.len[0] = record.len[0] + 1` 更新 `for`；单独解析四种赋值简写 | 复合目标正常更新；简写语法拒绝 |
 | IO-01 | DD-063/074 | `print(42, true);` | UTF-8 bytes `42 true\n` |
 | IO-02 | DD-074 | `print(-0.0);` | UTF-8 bytes `-0.0\n` |
-| IO-03 | DD-074 | 数组 / 结构体 / 中文字符串格式化 | 固定递归格式；完整 golden bytes 待冻结 |
+| IO-03 | DD-074 | 数组 / 结构体 / 中文字符串格式化 | 按[规范 §10.2](language-spec.md#102-字节流与值的显示)核对递归格式。五种标准转义以外的复合值控制字符表示仍见[规范 §12](language-spec.md#12-尚未冻结的边界)。 |
 | IO-04 | DD-064 | `input()` 读取空行与 EOF | 分别返回空串、抛输入错误 |
 | IO-05 | DD-066 | `input()` 读取含非法 UTF-8 的 stdin，如 `b"\xff\n"`、`b"Ada\xff\n"` 或 `b"\xe4"` | 退出码 1，stderr 在调用处报告 `InputError` 和「标准输入不是有效的 UTF-8」。stdout 保留已输出的提示，程序停止，stderr 无宿主异常名称或 Python traceback |
 | IO-06 | DD-074、冻结 §24 | 打印 `1.0`、`-0.0`、`0.1`、`1.0000000000000002` | 保留浮点特征和最短可回读的十进制文本 |

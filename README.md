@@ -3,7 +3,7 @@
 ZBY（ZBY Programming Language）是一门面向编程初学者与 AI 编程 Agent 协作开发的轻量级解释型脚本语言。
 设计遵循 **Simplicity（简洁性）、Explicitness（明确性）、Explainability（可解释性）**。
 
-> **项目状态**：语言语法与运行语义按 V0.2 冻结，解释器提供 V0.3 结构化 JSON 诊断（协议对象版本 1）。Python 包目前标记为开发版本 `0.2.0.dev0`。V0.1.0 是项目基线，V0.2.0 尚未正式发布。[版本记录](CHANGELOG.md)
+> **课程交付版本**。语言语法与运行语义按 V0.2 冻结，解释器提供 V0.3 精确源码范围与结构化 JSON 诊断（协议对象版本 1）。Python 包版本为 `0.2.0.dev0`。[版本记录](CHANGELOG.md)
 
 ## 快速开始
 
@@ -61,14 +61,14 @@ python -m unittest discover -s tests -q
 
 自动化测试既有 Lexer/Parser/Interpreter 单元测试，也有通过子进程调用解释器的端到端测试。GitHub Actions 配置在推送到 `main` 或创建拉取请求时运行，矩阵包含 Python 3.10、3.11、3.13 和 Linux、Windows、macOS。各平台的通过状态以对应 CI 记录为准。
 
-从仓库根目录可用一个命令运行 78 个独立 CLI 黑盒案例。需要保存 JSON 验收记录时可使用第二条命令。
+从仓库根目录可用一个命令运行 80 个独立 CLI 黑盒案例。需要保存 JSON 验收记录时可使用第二条命令。
 
 ```text
 python blackbox/run.py
 python blackbox/run.py --report blackbox-report.json
 ```
 
-黑盒验收覆盖词法、语法、类型、函数、控制流、复合数据、内置函数、数值、I/O、CLI 与资源限制。逐项预期和规范追踪见[黑盒测试说明](blackbox/README.md)。
+黑盒验收覆盖词法、语法、类型、函数、控制流、复合数据、内置函数、数值、I/O、CLI 与资源限制。[黑盒测试说明](blackbox/README.md) · [现场演示手册](blackbox/acceptance-demo.md)
 
 ## 核心文档
 
@@ -82,7 +82,7 @@ python blackbox/run.py --report blackbox-report.json
 
 ## 课程验收与实验
 
-- **解释器与示例**。解释器源码在 `src/zby/`，示例与交互式应用在 `examples/`。[解释器源码](src/zby/) · [应用源码](examples/scorebook_app.zby) · [Agent 开发记录](docs/agent-development-record.md)
+- **独立 Agent 应用 DUSK 2048**。桌面 2048 游戏由 Python/Tk 窗口通过 UTF-8 标准流驱动独立的 ZBY 游戏引擎。ZBY 实现移动、合并、计分、种子生成、撤销和胜负判断。游戏核心共 357 个物理行，按项目记录的口径，包含可执行语句或控制条件的有效行有 203 个。应用仓库保留四阶段 Agent 开发记录和 10 个提交，最终开发记录报告 29 项自动化测试全部通过。[应用仓库](https://github.com/xiaoyuzhou568/DUSK-2048) · [ZBY 游戏核心](https://github.com/xiaoyuzhou568/DUSK-2048/blob/70f4c17a756c053b676ff2c82449532b9591d3b2/game/dusk2048.zby) · [Agent 开发记录](https://github.com/xiaoyuzhou568/DUSK-2048/blob/70f4c17a756c053b676ff2c82449532b9591d3b2/docs/agent-development-record.md) · [Git 历史](https://github.com/xiaoyuzhou568/DUSK-2048/commits/main/)
+- **解释器与示例**。解释器源码在 `src/zby/`，示例与交互式成绩管理程序在 `examples/`。[解释器源码](src/zby/) · [成绩管理源码](examples/scorebook_app.zby) · [成绩管理开发记录](docs/agent-development-record.md)
 - **黑盒和性能**。黑盒说明给出规范到案例的追踪表。性能报告记录三个 ZBY/Python 对照场景、复现命令和原始耗时。[黑盒验收](blackbox/README.md) · [性能报告](benchmarks/README.md)
 - **诊断实验**。实验 B 保存实际错误诊断与 V0.3 范围对照。[诊断质量对比](experiments/diagnostic-quality/README.md)
-- **V0.4 评测状态**。评测工具和 30 份任务材料已准备，并进行过独立的小规模本地试跑。正式豆包 30 题实验尚未开展。
